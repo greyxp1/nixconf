@@ -20,6 +20,7 @@
     ];
 
     extraPolicies = {
+      "3rdparty".extensions.nngceckbapebfimnlniiiahkandclblb.environment.base = "https://greyxp1.root.sx/vault";
       DefaultSearchProviderEnabled = true;
       DefaultSearchProviderName = "Google";
       DefaultSearchProviderSearchURL = "https://www.google.com/search?q={searchTerms}";
@@ -58,8 +59,8 @@
         pin = true;
       };
 
-      protonPass = {
-        id = "ghmbeldphafepmbegfdlkpapadhbakde";
+      bitwarden = {
+        id = "nngceckbapebfimnlniiiahkandclblb";
         pin = true;
       };
 

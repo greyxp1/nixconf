@@ -12,5 +12,23 @@
     # system-manager sets PATH itself.
     environment = lib.filterAttrs (name: value: name != "PATH" && value != null) service.environment;
   });
-  systemd.tmpfiles.settings.syncthing = nixos.systemd.tmpfiles.settings.syncthing;
+  systemd.tmpfiles.settings.syncthing =
+    nixos.systemd.tmpfiles.settings.syncthing
+    // {
+      "/home/grey/Sync/Backups".d = {
+        user = "grey";
+        group = "users";
+        mode = "0700";
+      };
+      "/home/grey/Sync/Backups/vaultwarden".d = {
+        user = "grey";
+        group = "users";
+        mode = "0700";
+      };
+      "/home/grey/Sync/Backups/vaultwarden/.stfolder".d = {
+        user = "grey";
+        group = "users";
+        mode = "0700";
+      };
+    };
 }

@@ -59,6 +59,10 @@
         config = {
           # Alma activates its secrets through the native System Manager module.
           security.nix-secrets.enable = lib.mkForce false;
+          services.syncthing.settings.folders.vaultwarden = {
+            path = "/home/grey/Sync/Backups/vaultwarden";
+            devices = ["desktop" "laptop" "server"];
+          };
           environment.variables.LOCALE_ARCHIVE = lib.mkForce "${pkgs.glibcLocales}/lib/locale/locale-archive";
           # Alma's systemd does not support this newer slice setting.
           systemd.user.slices.app-t3code.sliceConfig.ManagedOOMMemoryPressureDurationSec = lib.mkForce [];

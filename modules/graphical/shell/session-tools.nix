@@ -11,6 +11,7 @@
   niri = lib.getExe config.programs.niri.package;
   wallpaper = ../_assets/wallpaper.jpg;
   audio = "default_output|default_input";
+  storedRbwPin = config.security.nix-secrets.enable && builtins.pathExists ../../../secrets/rbw-pin.enc;
   graphical = {
     after = ["graphical-session.target"];
     partOf = ["graphical-session.target"];
@@ -43,8 +44,15 @@
 in {
   imports = [../../_custom-modules/gpu-screen-recorder.nix];
 
+  security.nix-secrets.secrets."rbw-pin" = lib.mkIf storedRbwPin {
+    owner = "grey";
+    group = "users";
+  };
+
   environment.systemPackages = [
     pkgs.cliphist
+    pkgs.rbw
+    pkgs.wtype
     (sessionAction "lock" "Lock" "status/system-lock-screen" "${systemctl} --user start lock.target")
     (sessionAction "suspend" "Lock and suspend" "status/weather-clear-night" "${lockAndSuspend}")
     (sessionAction "logout" "Log out" "actions/system-log-out" "${niri} msg action quit")
@@ -53,7 +61,20 @@ in {
   ] ++ lib.optional config.programs.yazi.enable (pkgs.linkFarm "yazi-icon" {
     "share/icons/hicolor/scalable/apps/yazi.png" = "${config.programs.yazi.package}/share/pixmaps/yazi.png";
   });
+  systemd.tmpfiles.rules = [
+    "d /home/grey/.config/rbw 0700 grey users -"
+    "L+ /home/grey/.config/rbw/config.json - - - - ${pkgs.writeText "rbw-config.json" (builtins.toJSON {
+      base_url = "https://greyxp1.root.sx/vault";
+      email = "greyxp999@gmail.com";
+      pinentry = "lintel-pinentry";
+      sync_interval = 300;
+    })}"
+  ] ++ lib.optionals storedRbwPin [
+    "d /home/grey/.local/share/lintel 0700 grey users -"
+    "L /home/grey/.local/share/lintel/rbw-pin - - - - ${config.security.nix-secrets.secrets."rbw-pin".path}"
+  ];
   programs.niri.settings.binds = {
+    "Mod+P".action.spawn = [(lib.getExe config.services.lintel.package) "picker" "passwords"];
     "Mod+V".action.spawn = [(lib.getExe config.services.lintel.package) "picker" "clipboard"];
     XF86AudioRaiseVolume = {
       repeat = true;

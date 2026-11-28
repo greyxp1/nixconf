@@ -7,13 +7,20 @@
 }: let
   source = inputs.lintel;
   shell = lib.getExe config.services.lintel.package;
+  storedMailPassword = config.security.nix-secrets.enable && builtins.pathExists ../../../secrets/mail-password.enc;
 in {
   imports = [(source + "/nix/module.nix")];
 
   config = lib.mkMerge [
     {services.lintel.enable = lib.mkDefault true;}
     (lib.mkIf config.services.lintel.enable {
+    security.nix-secrets.secrets."mail-password" = lib.mkIf storedMailPassword {
+      owner = "grey";
+      group = "users";
+    };
     services.lintel.package = pkgs.callPackage (source + "/nix/shell.nix") {};
+    services.lintel.mail = "greyxp999@gmail.com";
+    services.lintel.mailPasswordFile = lib.mkIf storedMailPassword config.security.nix-secrets.secrets."mail-password".path;
 
     programs.niri.settings = {
       layer-rules = [
@@ -26,7 +33,6 @@ in {
         }
         {
           matches = [{namespace = "^lintel-picker$";}];
-          geometry-corner-radius = 10;
           background-effect = {
             blur = true;
             xray = false;

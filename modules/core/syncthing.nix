@@ -51,11 +51,31 @@ in {
         # Sends edits a second after saving instead of the default ten.
         fsWatcherDelayS = 1;
       };
+      folders.vaultwarden = lib.mkIf (builtins.elem host ["desktop" "laptop" "server"]) {
+        path = if host == "server" then "/var/backup/vaultwarden" else "/home/grey/Sync/Backups/vaultwarden";
+        devices = builtins.filter (device: device != host) ["alma" "desktop" "laptop" "server"];
+        type = lib.mkIf (host == "server") "sendonly";
+      };
       options.urAccepted = -1;
     };
   };
   systemd.tmpfiles.settings.syncthing = {
-    "/home/grey/Sync".d = {
+    "/home/grey/Sync".d = lib.mkIf (host != "server") {
+      user = "grey";
+      group = "users";
+      mode = "0700";
+    };
+    "/home/grey/Sync/Backups".d = lib.mkIf (builtins.elem host ["desktop" "laptop"]) {
+      user = "grey";
+      group = "users";
+      mode = "0700";
+    };
+    "/home/grey/Sync/Backups/vaultwarden".d = lib.mkIf (builtins.elem host ["desktop" "laptop"]) {
+      user = "grey";
+      group = "users";
+      mode = "0700";
+    };
+    "/home/grey/Sync/Backups/vaultwarden/.stfolder".d = lib.mkIf (builtins.elem host ["desktop" "laptop"]) {
       user = "grey";
       group = "users";
       mode = "0700";
