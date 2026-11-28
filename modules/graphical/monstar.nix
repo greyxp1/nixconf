@@ -5,6 +5,7 @@
 }: {
   imports = [../_custom-modules/monstar.nix];
   programs.monstar.enable = true;
+  environment.sessionVariables.TERMINAL = "monstar";
   fonts.packages = [pkgs.jetbrains-mono pkgs.nerd-fonts.symbols-only];
   programs.monstar.package = inputs.monstar.packages.${pkgs.stdenv.hostPlatform.system}.default;
   programs.monstar.settings = {

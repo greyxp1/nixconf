@@ -69,7 +69,6 @@ in {
   ];
   environment.etc = {
     "niri/config.kdl".source = nixos.programs.niri.configFile;
-    "xdg/fuzzel/fuzzel.ini".text = nixos.environment.etc."xdg/fuzzel/fuzzel.ini".text;
     "pam.d/swaylock" = {
       text = ''
         auth include system-auth

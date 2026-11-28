@@ -7,7 +7,6 @@
 }: let
   source = inputs.lintel;
   shell = lib.getExe config.services.lintel.package;
-  fuzzel = lib.getExe pkgs.fuzzel;
 in {
   imports = [(source + "/nix/module.nix")];
 
@@ -25,13 +24,21 @@ in {
             xray = false;
           };
         }
+        {
+          matches = [{namespace = "^lintel-picker$";}];
+          geometry-corner-radius = 10;
+          background-effect = {
+            blur = true;
+            xray = false;
+          };
+        }
       ];
       binds = {
         "Mod+C".action.spawn = [shell "toggle-audio"];
         XF86AudioRaiseVolume.action.spawn = lib.mkForce [shell "volume" "up"];
         XF86AudioLowerVolume.action.spawn = lib.mkForce [shell "volume" "down"];
-        "Alt+Space".action.spawn = lib.mkForce [shell "toggle-picker" "session-apps" fuzzel "--namespace=session-apps"];
-        "Mod+Shift+Escape".action.spawn = lib.mkForce [shell "toggle-picker" "session-apps" fuzzel "--namespace=session-apps" "--search=Session"];
+        "Alt+Space".action.spawn = lib.mkForce [shell "picker" "apps"];
+        "Mod+Shift+Escape".action.spawn = lib.mkForce [shell "picker" "apps" "--search" "Session"];
       };
     };
 
@@ -46,6 +53,7 @@ in {
       // {
         lintel = {
           environment.LINTEL_LOGIN_BROWSER = lib.getExe config.programs.helium.package;
+          environment.TERMINAL = config.environment.sessionVariables.TERMINAL;
           environment.LINTEL_OPACITY = toString config.programs.monstar.settings.background-opacity;
           serviceConfig.Slice = "lintel.slice";
         };

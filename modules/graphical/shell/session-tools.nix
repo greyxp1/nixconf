@@ -4,18 +4,11 @@
   pkgs,
   ...
 }: let
-  fuzzel = lib.getExe pkgs.fuzzel;
   clipboard = lib.getExe pkgs.cliphist;
-  clipboardPicker = [
-    "${pkgs.coreutils}/bin/env"
-    "XDG_CONFIG_HOME=/etc/xdg/clipboard-picker"
-    (lib.getExe' pkgs.cliphist "cliphist-fuzzel-img")
-  ];
   wlPaste = lib.getExe' pkgs.wl-clipboard "wl-paste";
   wpctl = lib.getExe' pkgs.wireplumber "wpctl";
   systemctl = lib.getExe' pkgs.systemd "systemctl";
   niri = lib.getExe config.programs.niri.package;
-  opacity = config.programs.monstar.settings.background-opacity;
   wallpaper = ../_assets/wallpaper.jpg;
   audio = "default_output|default_input";
   graphical = {
@@ -50,13 +43,6 @@
 in {
   imports = [../../_custom-modules/gpu-screen-recorder.nix];
 
-  environment.etc."xdg/clipboard-picker/fuzzel/fuzzel.ini".text = ''
-    include=/etc/xdg/fuzzel/fuzzel.ini
-    [main]
-    line-height=152px
-    lines=3
-    width=60
-  '';
   environment.systemPackages = [
     pkgs.cliphist
     (sessionAction "lock" "Lock" "status/system-lock-screen" "${systemctl} --user start lock.target")
@@ -64,60 +50,11 @@ in {
     (sessionAction "logout" "Log out" "actions/system-log-out" "${niri} msg action quit")
     (sessionAction "reboot" "Reboot" "actions/system-reboot" "${systemctl} reboot")
     (sessionAction "shutdown" "Shut down" "actions/system-shutdown" "${systemctl} poweroff")
-  ] ++ lib.optional config.programs.yazi.enable (pkgs.linkFarm "fuzzel-yazi-icon" {
+  ] ++ lib.optional config.programs.yazi.enable (pkgs.linkFarm "yazi-icon" {
     "share/icons/hicolor/scalable/apps/yazi.png" = "${config.programs.yazi.package}/share/pixmaps/yazi.png";
   });
-  environment.etc."xdg/fuzzel/fuzzel.ini".text = ''
-    [main]
-    font=sans-serif:size=13
-    line-height=44px
-    lines=10
-    horizontal-pad=14
-    inner-pad=8
-    minimal-lines=yes
-    namespace=session-clipboard
-
-    [colors]
-    background=1e1e2e${lib.fixedWidthString 2 "0" (lib.toHexString (builtins.floor (opacity * 255 + 0.5)))}
-    text=cdd6f4ff
-    match=cba6f7ff
-    selection=313244ff
-    selection-text=cdd6f4ff
-    selection-match=cba6f7ff
-    border=cba6f7ff
-
-    [key-bindings]
-    next=Down Control+n Control+j
-    prev=Up Control+p Control+k
-    execute=Return KP_Enter Control+y Control+l
-    cancel=Escape Control+g Control+c Control+bracketleft Control+h
-    delete-line-forward=none
-    delete-prev=BackSpace
-    custom-1=Mod1+1
-    custom-10=Mod1+0
-  '';
-
-  programs.niri.settings.layer-rules = [
-    {
-      matches = [{namespace = "^session-(apps|clipboard)$";}];
-      geometry-corner-radius = 10;
-      background-effect = {
-        blur = true;
-        xray = false;
-      };
-    }
-  ];
-
   programs.niri.settings.binds = {
-    "Alt+Space".action.spawn = [fuzzel "--namespace=session-apps"];
-    "Mod+V".action.spawn =
-      lib.optionals (config.services.lintel.enable or false) [
-        (lib.getExe config.services.lintel.package)
-        "toggle-picker"
-        "session-clipboard"
-      ]
-      ++ clipboardPicker;
-    "Mod+Shift+Escape".action.spawn = [fuzzel "--namespace=session-apps" "--search=Session"];
+    "Mod+V".action.spawn = [(lib.getExe config.services.lintel.package) "picker" "clipboard"];
     XF86AudioRaiseVolume = {
       repeat = true;
       action.spawn = [wpctl "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"];
