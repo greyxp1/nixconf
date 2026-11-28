@@ -18,7 +18,7 @@
   host = config.networking.hostName;
   # Every device connects directly to every other, so syncing never waits on one host.
   peers = lib.removeAttrs devices [host];
-  notes = "/home/grey/Documents/Notes";
+  notes = "/home/grey/Sync/Notes";
   secrets = config.security.nix-secrets;
   # Listed hosts keep their identity as secrets, so a reinstall keeps the same ID.
   identity = lib.genAttrs ["cert" "key"] (file: "syncthing/${host}/${file}");
@@ -55,6 +55,11 @@ in {
     };
   };
   systemd.tmpfiles.settings.syncthing = {
+    "/home/grey/Sync".d = {
+      user = "grey";
+      group = "users";
+      mode = "0700";
+    };
     # Owned by grey, as tmpfiles would otherwise create the folder as root for the file below.
     ${notes}.d = {
       user = "grey";

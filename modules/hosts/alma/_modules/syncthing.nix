@@ -12,14 +12,5 @@
     # system-manager sets PATH itself.
     environment = lib.filterAttrs (name: value: name != "PATH" && value != null) service.environment;
   });
-  systemd.tmpfiles.settings.syncthing =
-    nixos.systemd.tmpfiles.settings.syncthing
-    // {
-      # Create the parent as grey so tmpfiles can safely reach the notes folder.
-      "/home/grey/Documents".d = {
-        user = "grey";
-        group = "users";
-        mode = "0755";
-      };
-    };
+  systemd.tmpfiles.settings.syncthing = nixos.systemd.tmpfiles.settings.syncthing;
 }

@@ -18,7 +18,7 @@ On each host using T3 Connect, run `t3 connect link`, then `systemctl --user res
 
 # Notes
 
-Syncthing keeps `~/Documents/Notes` in sync on every host and the phone.
+Syncthing keeps `~/Sync/Notes` in sync on every host and `/storage/emulated/0/Documents/Notes` on the phone.
 
 A reinstalled host restores its Syncthing identity from `secrets` and syncs again by itself. For a new host:
 
