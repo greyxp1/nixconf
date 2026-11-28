@@ -1,9 +1,12 @@
 {
+  config,
   inputs,
   pkgs,
   ...
 }: {
   imports = [../_custom-modules/mpv.nix];
+  environment.systemPackages = [(pkgs.mpv-handler.override {mpv = config.programs.mpv.finalPackage;})];
+  xdg.mime.defaultApplications."x-scheme-handler/mpv-handler" = "mpv-handler.desktop";
   programs.mpv.enable = true;
   programs.mpv.settings = {
     vo = "gpu";
@@ -29,6 +32,13 @@
     ytdl-format = "bestvideo+bestaudio";
     ytdl-raw-options = "check-formats=";
   };
+  programs.mpv.profiles.discord = {
+    force-window = "immediate";
+    hwdec = "no";
+    loop-file = "inf";
+    keep-open = "yes";
+    wayland-app-id = "mpv-discord";
+  };
   programs.mpv.scripts = [
     pkgs.mpvScripts.thumbfast
     pkgs.mpvScripts.mpris
@@ -36,6 +46,8 @@
     inputs.mpv-auto-sub-sync.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.mpv-splice.packages.${pkgs.stdenv.hostPlatform.system}.default
     ((pkgs.writeTextDir "share/mpv/scripts/short-loop.lua" ''
+      if mp.get_property("loop-file") ~= "no" then return end
+
       local function has_real_video()
         local tracks = mp.get_property_native("track-list")
         if not tracks then return false end

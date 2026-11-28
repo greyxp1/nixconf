@@ -21,6 +21,12 @@
 
     extraPolicies = {
       "3rdparty".extensions.nngceckbapebfimnlniiiahkandclblb.environment.base = "https://greyxp1.root.sx/vault";
+      AutoLaunchProtocolsFromOrigins = [
+        {
+          allowed_origins = ["https://discord.com"];
+          protocol = "mpv-handler";
+        }
+      ];
       DefaultSearchProviderEnabled = true;
       DefaultSearchProviderName = "Google";
       DefaultSearchProviderSearchURL = "https://www.google.com/search?q={searchTerms}";

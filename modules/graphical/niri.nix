@@ -46,6 +46,10 @@
         };
         window-rules = [
           {
+            matches = [{"app-id" = "^mpv-discord$";}];
+            open-floating = true;
+          }
+          {
             matches = [{"app-id" = "^perch$";}];
             open-floating = true;
             focus-ring.off = {};

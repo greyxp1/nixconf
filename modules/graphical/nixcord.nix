@@ -17,6 +17,7 @@
       discordPopoutTitle = "${inputs.cord-stash}/plugins/DiscordPopoutTitle";
       fakeDeafen = "${inputs.cord-stash}/plugins/FakeDeafen";
       localEdit = "${inputs.cord-stash}/plugins/LocalEdit";
+      openInMpv = "${inputs.cord-stash}/plugins/OpenInMpv";
       relay = inputs.relay.packages.${pkgs.stdenv.hostPlatform.system}.plugin;
     };
 
@@ -87,6 +88,10 @@
           NoOnboardingDelay.enabled = true;
           NoUnblockToJump.enabled = true;
           OnePingPerDM.enabled = true;
+          OpenInMpv = {
+            enabled = true;
+            profile = "discord";
+          };
           PinIcon.enabled = true;
           PreviewMessage.enabled = true;
           Quoter = {

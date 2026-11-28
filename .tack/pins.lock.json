@@ -71,12 +71,12 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "cord-stash",
-    "rev": "640c3d58ab9742bf3289b1e2a99a7c57f00f9688",
-    "narHash": "sha256-X2krLzfiecLOXdvmluzlZ0b3/j/8kv11PnUHdml9HfQ=",
-    "lastModified": 1795662575,
+    "rev": "2ee022746486bc563907fb39e0a54878b54cc698",
+    "narHash": "sha256-+pnTtFDpAd+0avccC9/OVzqWUr0XqfSc1XM3gQfHI/U=",
+    "lastModified": 1795912920,
     "archive": {
-      "hash": "sha256-YEu/Gtx07UjunfnDGqLGTOKq/CCbFlfnooxiIV/2wFQ=",
-      "outHash": "sha256-wQ3+imoipLFw26dWHJDVMm+o5R8KLWSj7fJrwlpvj/Y="
+      "hash": "sha256-RKCKNZVhl/o57Irnx5VAYo+baU8QsF2HOkG/s4ZCL3g=",
+      "outHash": "sha256-8U9LAKPRjgOUurD7Bm0blFRicNMFbbZoQvbBIZR1WwY="
     },
     "public": true
   },
