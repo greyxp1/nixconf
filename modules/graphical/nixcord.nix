@@ -10,7 +10,7 @@
     user = "grey";
     useGlobalPkgs = true;
     discord.enable = false;
-    quickCss = "@import url(https://mwittrien.github.io/BetterDiscordAddons/Themes/EmojiReplace/base/Apple.css);";
+    config.themes.catppuccin-mocha = builtins.readFile "${inputs.cord-stash}/themes/catppuccin-mocha.css";
     userPlugins = {
       autoReact = "${inputs.cord-stash}/plugins/AutoReact";
       clientPreferences = "${inputs.cord-stash}/plugins/ClientPreferences";
@@ -25,7 +25,7 @@
       enable = true;
       client = "equicord";
       extraConfig = {
-        useQuickCSS = true;
+        enabledThemes = ["catppuccin-mocha.css"];
         plugins = {
           Questify = {
             enabled = true;
