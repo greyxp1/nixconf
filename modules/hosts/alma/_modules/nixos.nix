@@ -36,8 +36,7 @@
       ../../../graphical/mpv.nix
       ../../../graphical/niri.nix
       ../../../graphical/wallpaper.nix
-      ../../../graphical/shell/lintel.nix
-      ../../../graphical/shell/session-tools.nix
+      ../../../graphical/lintel.nix
       ../../../graphical/remote-client.nix
       ../../../graphical/scrcpy.nix
       ../../../graphical/sunshine.nix
