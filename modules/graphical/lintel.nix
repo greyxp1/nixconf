@@ -107,7 +107,7 @@ in {
     ];
     binds =
       {
-        "Mod+C".action.spawn = [shell "toggle-audio"];
+        "Mod+C".action.spawn = [shell "toggle-bar"];
         "Mod+P".action.spawn = [shell "picker" "passwords"];
         "Mod+V".action.spawn = [shell "picker" "clipboard"];
         XF86AudioRaiseVolume.action.spawn = lib.mkForce [shell "volume" "up"];
