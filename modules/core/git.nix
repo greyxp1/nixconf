@@ -5,32 +5,30 @@
   pkgs,
   ...
 }: let
-  githubHosts = config.security.nix-secrets.secrets."github/hosts";
+  githubHosts = config.security.nix-secrets.templates."github-hosts";
+  githubToken = config.security.nix-secrets.secrets."git/github-token";
 in {
   # Drop with alma: the nix-secrets.enable guards here, since only alma disables nix-secrets.
-  security.nix-secrets.secrets = lib.mkIf config.security.nix-secrets.enable {
-    "github/hosts".owner = "grey";
-  };
-  systemd.user.services.restore-github-credentials = lib.mkIf config.security.nix-secrets.enable {
-    description = "Restore GitHub CLI credentials";
-    # The user manager reports readiness when basic.target is reached.
-    wantedBy = ["basic.target"];
-    before = ["basic.target"];
-    unitConfig = {
-      ConditionPathExists = [githubHosts.path "!%h/.config/gh/hosts.yml"];
-      ConditionUser = githubHosts.owner;
-      DefaultDependencies = false;
+  security.nix-secrets = lib.mkIf config.security.nix-secrets.enable {
+    secrets."git/github-token" = {};
+    templates."github-hosts" = {
+      owner = "grey";
+      mode = "0600";
+      content = ''
+        github.com:
+            users:
+                greyxp1:
+                    oauth_token: ${githubToken}
+            git_protocol: https
+            user: greyxp1
+            oauth_token: ${githubToken}
+      '';
     };
-    serviceConfig.Type = "oneshot";
-    script = ''
-      directory="$HOME/.config/gh"
-      mkdir -p -m 0700 -- "$directory"
-      temporary=$(mktemp -- "$directory/.hosts.XXXXXXXX")
-      trap 'rm -f -- "$temporary"' EXIT
-      install -m 0600 -- ${lib.escapeShellArg githubHosts.path} "$temporary"
-      ln -T -- "$temporary" "$directory/hosts.yml" || test -e "$directory/hosts.yml"
-    '';
   };
+  systemd.tmpfiles.rules = lib.mkIf config.security.nix-secrets.enable [
+    "d /home/grey/.config/gh 0700 grey users -"
+    "C- /home/grey/.config/gh/hosts.yml 0600 grey users - ${githubHosts.path}"
+  ];
   environment.systemPackages = [pkgs.gh pkgs.delta];
   programs = {
     git = {

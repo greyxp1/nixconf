@@ -19,8 +19,8 @@ in {
       )
       then "activationScripts"
       else "systemd";
-    storage = ../../secrets;
-    storagePath = "/home/grey/Projects/nixconf/secrets";
+    storage = ../../.secrets;
+    storagePath = "/home/grey/Projects/nixconf/.secrets";
     identityPaths = ["/persistent/secrets/age.key"];
     recipientAliases.grey = "age1usgdmt83jnvnecv8lrcn8n7nz4zer4z3nq8ndmrxpa38gt6s8afsc7nfxe";
     defaultRecipients = ["grey"];

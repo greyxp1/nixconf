@@ -5,6 +5,8 @@
   pkgs,
   ...
 }: {
+  security.nix-secrets.secrets."server/cliproxyapi-management-key" = {};
+
   services.cliproxyapi = {
     enable = true;
     package = inputs.cliproxyapi.packages.${pkgs.stdenv.hostPlatform.system}.default;
@@ -17,7 +19,7 @@
       management = {
         allow-remote = true;
         disable-control-panel = true;
-        secret-key._secret = "/persistent/secrets/cliproxyapi/management-key";
+        secret-key._secret = config.security.nix-secrets.secrets."server/cliproxyapi-management-key".path;
       };
       pool = {
         enabled = true;

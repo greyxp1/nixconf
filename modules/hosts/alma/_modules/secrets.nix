@@ -13,7 +13,7 @@
   security.nix-secrets = {
     identityPaths = lib.mkForce ["/var/lib/nix-secrets/age.key"];
     defaultRecipients = lib.mkForce ["alma"];
-    recipientAliases.alma = (import ../../../../secrets/cliproxyapi/recipients.nix).alma;
+    recipientAliases.alma = (import ../../../../.secrets/cliproxyapi/recipients.nix).alma;
     secrets."cliproxyapi/client-key" = {
       inherit (nixos.security.nix-secrets.secrets."cliproxyapi/client-key") owner path recipients;
     };

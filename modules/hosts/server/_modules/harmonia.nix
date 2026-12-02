@@ -1,8 +1,10 @@
 # Drop with alma/laptop: their cache, together with the substituter in laptop's configuration and alma's _cache.nix.
-{
+{config, ...}: {
+  security.nix-secrets.secrets."server/harmonia-key" = {};
+
   services.harmonia.cache = {
     enable = true;
-    signKeyPaths = ["/persistent/secrets/harmonia/cache-priv-key.pem"];
+    signKeyPaths = [config.security.nix-secrets.secrets."server/harmonia-key".path];
     settings.bind = "127.0.0.1:5000";
   };
 

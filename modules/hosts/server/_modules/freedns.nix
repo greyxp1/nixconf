@@ -1,5 +1,5 @@
 {config, ...}: {
-  security.nix-secrets.secrets.freedns-password = {};
+  security.nix-secrets.secrets."server/freedns-password" = {};
   services.ddclient = {
     enable = true;
     interval = "1min";
@@ -8,7 +8,7 @@
     username = "greyxp1";
     domains = ["greyxp1.root.sx"];
     usev6 = "";
-    passwordFile = config.security.nix-secrets.secrets.freedns-password.path;
+    passwordFile = config.security.nix-secrets.secrets."server/freedns-password".path;
   };
 
   systemd.services.ddclient = {

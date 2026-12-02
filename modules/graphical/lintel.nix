@@ -13,8 +13,7 @@
   niri = lib.getExe config.programs.niri.package;
   wallpaper = ./_assets/wallpaper.jpg;
   audio = "default_output|default_input";
-  storedMailPassword = config.security.nix-secrets.enable && builtins.pathExists ../../secrets/mail-password.enc;
-  storedRbwPin = config.security.nix-secrets.enable && builtins.pathExists ../../secrets/rbw-pin.enc;
+  hasSecrets = config.security.nix-secrets.enable;
   graphical = {
     after = ["graphical-session.target"];
     partOf = ["graphical-session.target"];
@@ -52,15 +51,15 @@ in {
     enable = true;
     package = pkgs.callPackage (source + "/nix/shell.nix") {};
     mail = "greyxp999@gmail.com";
-    mailPasswordFile = lib.mkIf storedMailPassword config.security.nix-secrets.secrets."mail-password".path;
+    mailPasswordFile = lib.mkIf hasSecrets config.security.nix-secrets.secrets."lintel/mail-password".path;
   };
 
-  security.nix-secrets.secrets = {
-    "mail-password" = lib.mkIf storedMailPassword {
+  security.nix-secrets.secrets = lib.mkIf hasSecrets {
+    "lintel/mail-password" = {
       owner = "grey";
       group = "users";
     };
-    "rbw-pin" = lib.mkIf storedRbwPin {
+    "lintel/rbw-pin" = {
       owner = "grey";
       group = "users";
     };
@@ -90,9 +89,9 @@ in {
         sync_interval = 300;
       })}"
     ]
-    ++ lib.optionals storedRbwPin [
+    ++ lib.optionals hasSecrets [
       "d /home/grey/.local/share/lintel 0700 grey users -"
-      "L /home/grey/.local/share/lintel/rbw-pin - - - - ${config.security.nix-secrets.secrets."rbw-pin".path}"
+      "L+ /home/grey/.local/share/lintel/rbw-pin - - - - ${config.security.nix-secrets.secrets."lintel/rbw-pin".path}"
     ];
 
   programs.niri.settings = {

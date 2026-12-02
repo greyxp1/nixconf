@@ -33,7 +33,7 @@ in {
   security.nix-secrets.secrets."cliproxyapi/client-key" = {
     owner = "grey";
     # Drop with alma: its extra recipient, then re-encrypt the key for grey alone.
-    recipients = builtins.attrValues (import ../../secrets/cliproxyapi/recipients.nix);
+    recipients = builtins.attrValues (import ../../.secrets/cliproxyapi/recipients.nix);
   };
   programs.t3code = {
     enable = true;
