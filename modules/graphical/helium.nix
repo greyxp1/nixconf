@@ -15,7 +15,7 @@
     enable = true;
     defaultBrowser = true;
     flags = [
-      "--enable-features=HeliumMiddleClickAutoscroll"
+      "--enable-features=HeliumMiddleClickAutoscroll,ParallelDownloading"
       "--disable-features=MiddleClickPasteEnabled"
     ];
 
