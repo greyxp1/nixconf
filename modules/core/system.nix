@@ -1,6 +1,10 @@
 {config, ...}: {
   time.timeZone = "America/Montreal";
-  networking.networkmanager.enable = true;
+  networking.networkmanager = {
+    enable = true;
+    # 64 (0x40) = magic packet; NetworkManager.conf [connection] expects numeric flags.
+    settings.connection."ethernet.wake-on-lan" = 64;
+  };
   preservation.preserveAt."/persistent".directories = [
     "/var/lib/NetworkManager"
     {
