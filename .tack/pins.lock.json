@@ -55,9 +55,9 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "CLIProxyAPI",
-    "rev": "c8632a8286ace2e19f708323dad8edc12d890daf",
-    "narHash": "sha256-b4sQ2VKGRA0ULMD14iK1L46mftt0zd17NYGzid5rNnQ=",
-    "lastModified": 1795925255,
+    "rev": "7d435da3020861256332cc5ca314bad0c15dab57",
+    "narHash": "sha256-IeLMYY3Kw2GmOfCFQR49tADT+OPDAIlsTHE02AfxgJ0=",
+    "lastModified": 1796175709,
     "public": true
   },
   "compress-yazi": {
