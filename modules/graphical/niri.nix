@@ -89,6 +89,7 @@
               {"app-id" = "^helium$"; title = "^(Bitwarden|Log in with passkey\\?|Extension: \\(Bitwarden.*)$";}
             ];
             open-floating = true;
+            block-out-from = "screencast";
           }
           {
             matches = [{title = "^discord\\.com is sharing your screen\\.$";}];
