@@ -53,7 +53,14 @@
 
   programs = {
     # Build on the server, then substitute everything from its cache instead of building locally.
-    fish.shellAliases.rebuild = lib.mkForce "tailscale ssh grey@server true && nix build --store ssh-ng://grey@server --no-link ${config.programs.nh.flake}#nixosConfigurations.laptop.config.system.build.toplevel && nh os switch --max-jobs 0";
+    fish = {
+      shellAliases.rebuild = lib.mkForce null;
+      shellFunctions.rebuild.body = ''
+        set -l toplevel (tailscale ssh grey@server 'nix build --no-link --print-out-paths ${config.programs.nh.flake}#nixosConfigurations.laptop.config.system.build.toplevel'); or return
+        nix-store --max-jobs 0 -r "$toplevel"; or return
+        nh os switch --max-jobs 0 "$toplevel" $argv
+      '';
+    };
 
     # Ironlake only supports GLES 2, so Chromium's GLES 3 initialization fails.
     helium.flags = ["--disable-gpu"];
