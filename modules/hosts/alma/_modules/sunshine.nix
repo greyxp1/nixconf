@@ -12,17 +12,6 @@
       undo = "${lib.getExe display} restore";
     }
   ];
-  sessionService = command: {
-    Unit = {
-      After = "graphical-session.target";
-      PartOf = "graphical-session.target";
-    };
-    Service = {
-      ExecStart = command;
-      Restart = "on-failure";
-    };
-    Install.WantedBy = "graphical-session.target";
-  };
 in {
   environment.etc."modules-load.d/uinput.conf".text = "uinput\nuhid\n";
   environment.etc."udev/rules.d/85-sunshine-input.rules".text = ''
@@ -30,15 +19,16 @@ in {
     KERNEL=="uhid", SUBSYSTEM=="misc", MODE="0660", GROUP="input", TAG+="seat", TAG+="uaccess", OPTIONS+="static_node=uhid"
   '';
   imports = [
-    (import ./_userServices.nix {
-      "app-dev.lizardbyte.app.Sunshine" = lib.recursiveUpdate (sessionService (lib.escapeShellArgs [
+    (import ./_session-service.nix "app-dev.lizardbyte.app.Sunshine" {
+      ExecStart = lib.escapeShellArgs [
         "${sunshine}/bin/sunshine"
         "hevc_mode=1"
         "csrf_allowed_origins=https://alma.tail1785c.ts.net:47990"
         "vaapi_quality=balanced"
         "qp=20"
         "global_prep_cmd=${prepCommands}"
-      ])) {Service.ExecStopPost = "-${lib.getExe display} restore";};
+      ];
+      ExecStopPost = "-${lib.getExe display} restore";
     })
   ];
   environment.systemPackages = [sunshine];

@@ -1,9 +1,4 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}: let
+{pkgs, ...}: let
   audio = "default_output|default_input";
   # The dynamic portal stream can initially negotiate a smaller size.
   resolution = "2560x1440";

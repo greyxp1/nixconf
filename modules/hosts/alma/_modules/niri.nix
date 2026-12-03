@@ -43,29 +43,14 @@
   almaNiri = nixos.programs.niri.package;
   termfilechooser = nixos.xdg.portal.termfilechooser.finalPackage;
   screenshots = nixos.services.niri-screenshare.package;
-  sessionService = command: {
-    Unit = {
-      After = "graphical-session.target";
-      PartOf = "graphical-session.target";
-    };
-    Service = {
-      ExecStart = command;
-      Restart = "on-failure";
-    };
-    Install.WantedBy = "graphical-session.target";
-  };
-  services = {
-    niri-screenshare = lib.recursiveUpdate (sessionService "${screenshots}/bin/niri-screenshare") {
-      Service = {
-        Type = "dbus";
-        BusName = "org.freedesktop.impl.portal.desktop.niri";
-        Environment = lib.escapeShellArgs (lib.mapAttrsToList (name: value: "${name}=${value}") nixos.systemd.user.services.niri-screenshare.environment);
-      };
-    };
-  };
 in {
   imports = [
-    (import ./_userServices.nix services)
+    (import ./_session-service.nix "niri-screenshare" {
+      ExecStart = "${screenshots}/bin/niri-screenshare";
+      Type = "dbus";
+      BusName = "org.freedesktop.impl.portal.desktop.niri";
+      Environment = lib.escapeShellArgs (lib.mapAttrsToList (name: value: "${name}=${value}") nixos.systemd.user.services.niri-screenshare.environment);
+    })
   ];
   environment.etc = {
     "niri/config.kdl".source = nixos.programs.niri.configFile;

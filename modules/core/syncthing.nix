@@ -19,6 +19,12 @@
   # Every device connects directly to every other, so syncing never waits on one host.
   peers = lib.removeAttrs devices [host];
   notes = "/home/grey/Sync/Notes";
+  backup = "/home/grey/Sync/Backups/vaultwarden";
+  privateDirectory = {
+    user = "grey";
+    group = "users";
+    mode = "0700";
+  };
   secrets = config.security.nix-secrets;
   # Listed hosts keep their identity as secrets, so a reinstall keeps the same ID.
   identity = lib.genAttrs ["cert" "key"] (file: "syncthing/${host}/${file}");
@@ -52,46 +58,27 @@ in {
         fsWatcherDelayS = 1;
       };
       folders.vaultwarden = lib.mkIf (builtins.elem host ["desktop" "laptop" "server"]) {
-        path = if host == "server" then "/var/backup/vaultwarden" else "/home/grey/Sync/Backups/vaultwarden";
+        path = if host == "server" then "/var/backup/vaultwarden" else backup;
         devices = builtins.filter (device: device != host) ["alma" "desktop" "laptop" "server"];
         type = lib.mkIf (host == "server") "sendonly";
       };
       options.urAccepted = -1;
     };
   };
-  systemd.tmpfiles.settings.syncthing = {
-    "/home/grey/Sync".d = lib.mkIf (host != "server") {
-      user = "grey";
-      group = "users";
-      mode = "0700";
-    };
-    "/home/grey/Sync/Backups".d = lib.mkIf (builtins.elem host ["desktop" "laptop"]) {
-      user = "grey";
-      group = "users";
-      mode = "0700";
-    };
-    "/home/grey/Sync/Backups/vaultwarden".d = lib.mkIf (builtins.elem host ["desktop" "laptop"]) {
-      user = "grey";
-      group = "users";
-      mode = "0700";
-    };
-    "/home/grey/Sync/Backups/vaultwarden/.stfolder".d = lib.mkIf (builtins.elem host ["desktop" "laptop"]) {
-      user = "grey";
-      group = "users";
-      mode = "0700";
-    };
-    # Owned by grey, as tmpfiles would otherwise create the folder as root for the file below.
-    ${notes}.d = {
-      user = "grey";
-      group = "users";
-      mode = "0700";
-    };
-    # Ignore patterns stay per device, so Obsidian keeps its settings on the phone.
-    "${notes}/.stignore".f = {
-      user = "grey";
-      group = "users";
-      mode = "0644";
-      argument = ".obsidian";
-    };
-  };
+  systemd.tmpfiles.settings.syncthing = lib.mkMerge [
+    (lib.mkIf ((config.services.syncthing.settings.folders.vaultwarden.path or null) == backup)
+      (lib.genAttrs [(dirOf backup) backup "${backup}/.stfolder"] (_: {d = privateDirectory;})))
+    {
+      "/home/grey/Sync".d = lib.mkIf (host != "server") privateDirectory;
+      # Owned by grey, as tmpfiles would otherwise create the folder as root for the file below.
+      ${notes}.d = privateDirectory;
+      # Ignore patterns stay per device, so Obsidian keeps its settings on the phone.
+      "${notes}/.stignore".f = {
+        user = "grey";
+        group = "users";
+        mode = "0644";
+        argument = ".obsidian";
+      };
+    }
+  ];
 }

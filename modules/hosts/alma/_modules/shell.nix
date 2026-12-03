@@ -6,7 +6,9 @@
   ...
 }: {
   environment.etc =
-    {
+    lib.mapAttrs (_: file: {inherit (file) source;})
+    (lib.filterAttrs (name: _: lib.hasPrefix "fish/" name) nixos.environment.etc)
+    // {
       "set-environment".source = config.environment.etc."profile.d/system-manager-path.sh".source;
       "fish/nixos-env-preinit.fish".text = ''
         set fish_function_path ${pkgs.fishPlugins.foreign-env}/share/fish/vendor_functions.d
@@ -18,17 +20,7 @@
       "fish/foreign-env/shellInit".text = "";
       "fish/foreign-env/loginShellInit".text = "";
       "fish/foreign-env/interactiveShellInit".text = "";
-    }
-    // lib.mapAttrs (_: file: {inherit (file) source;})
-    (lib.filterAttrs (name: _:
-      lib.hasPrefix "fish/" name
-      && !(builtins.elem name [
-        "fish/nixos-env-preinit.fish"
-        "fish/foreign-env/shellInit"
-        "fish/foreign-env/loginShellInit"
-        "fish/foreign-env/interactiveShellInit"
-      ]))
-    nixos.environment.etc);
+    };
   environment.extraInit = ''
     if [ -z "$SSH_AUTH_SOCK" ] && [ -n "$XDG_RUNTIME_DIR" ]; then
       export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent"

@@ -27,20 +27,10 @@
           size = "100%";
           content = {
             type = "btrfs";
-            subvolumes = {
-              "@nix" = {
-                mountpoint = "/nix";
-                mountOptions = ["compress=zstd" "noatime"];
-              };
-              "@home" = {
-                mountpoint = "/home";
-                mountOptions = ["compress=zstd" "noatime"];
-              };
-              "@persistent" = {
-                mountpoint = "/persistent";
-                mountOptions = ["compress=zstd" "noatime"];
-              };
-            };
+            subvolumes = lib.genAttrs ["@nix" "@home" "@persistent"] (name: {
+              mountpoint = "/${lib.removePrefix "@" name}";
+              mountOptions = ["compress=zstd" "noatime"];
+            });
           };
         };
       };

@@ -1,5 +1,4 @@
 {nixos, ...}: {
-  _module.args.helium = nixos.programs.helium;
   environment.variables =
     nixos.programs.browse.environment
     // {

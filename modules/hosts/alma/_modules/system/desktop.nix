@@ -1,66 +1,50 @@
 {
-  helium,
+  nixos,
   lib,
   pkgs,
   ...
 }: let
-  heliumPolicy = pkgs.writeText "helium-policy.json" helium.finalPolicyJson;
+  heliumPolicy = pkgs.writeText "helium-policy.json" nixos.programs.helium.finalPolicyJson;
   drivers = pkgs.buildEnv {
     name = "alma-gpu-drivers";
     paths = with pkgs; [mesa libglvnd libvdpau-va-gl intel-media-driver];
   };
 in {
-  environment.etc =
+  environment.etc = lib.mapAttrs (_: text: {
+    inherit text;
+    mode = "0644";
+    replaceExisting = true;
+  }) (
     {
-      "polkit-1/rules.d/50-nixconf-udisks2.rules" = {
-        mode = "0644";
-        replaceExisting = true;
-        text = ''
-          polkit.addRule(function(action, subject) {
-            if (subject.isInGroup("wheel") && action.id.startsWith("org.freedesktop.udisks2.")) {
-              return polkit.Result.YES;
-            }
-          });
-        '';
-      };
-      "sysctl.d/90-nixconf.conf" = {
-        mode = "0644";
-        replaceExisting = true;
-        text = ''
-          vm.swappiness=100
-          vm.page-cluster=0
-        '';
-      };
-      "tmpfiles.d/non-nixos-gpu.conf" = {
-        mode = "0644";
-        replaceExisting = true;
-        text = ''
-          L+ /run/opengl-driver - - - - ${drivers}
-        '';
-      };
-      "systemd/zram-generator.conf" = {
-        mode = "0644";
-        replaceExisting = true;
-        text = ''
-          [zram0]
-          zram-size = ram / 2
-          compression-algorithm = zstd
-          swap-priority = 5
-        '';
-      };
+      "polkit-1/rules.d/50-nixconf-udisks2.rules" = ''
+        polkit.addRule(function(action, subject) {
+          if (subject.isInGroup("wheel") && action.id.startsWith("org.freedesktop.udisks2.")) {
+            return polkit.Result.YES;
+          }
+        });
+      '';
+      "sysctl.d/90-nixconf.conf" = ''
+        vm.swappiness=100
+        vm.page-cluster=0
+      '';
+      "tmpfiles.d/non-nixos-gpu.conf" = ''
+        L+ /run/opengl-driver - - - - ${drivers}
+      '';
+      "systemd/zram-generator.conf" = ''
+        [zram0]
+        zram-size = ram / 2
+        compression-algorithm = zstd
+        swap-priority = 5
+      '';
     }
     // lib.genAttrs (map (service: "systemd/user/${service}.service.d/native-data.conf") [
       "pipewire"
       "pipewire-pulse"
       "wireplumber"
-    ]) (_: {
-      mode = "0644";
-      replaceExisting = true;
-      text = ''
-        [Service]
-        Environment=XDG_DATA_DIRS=/usr/local/share:/usr/share
-      '';
-    });
+    ]) (_: ''
+      [Service]
+      Environment=XDG_DATA_DIRS=/usr/local/share:/usr/share
+    ''));
   systemd.tmpfiles.rules = ["d /var/log/journal 2755 root systemd-journal -"];
   alma.activation.policy = ''
     install_helium_policy() {
