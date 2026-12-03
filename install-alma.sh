@@ -138,14 +138,10 @@ install_alma() {
 }
 
 configure_alma_nix() {
-  local cache_file="$1/modules/hosts/alma/_cache.nix"
-  local substituters
-  local trusted_public_keys
-
-  substituters=$(nix eval --raw --impure --expr \
-    "builtins.concatStringsSep \" \" (import $cache_file).substituters")
-  trusted_public_keys=$(nix eval --raw --impure --expr \
-    "builtins.concatStringsSep \" \" (import $cache_file).trusted-public-keys")
+  local cache_settings
+  cache_settings=$(nix eval --raw --file "$1/modules/hosts/alma/_cache.nix" --apply '
+    cache: "extra-substituters = " + toString cache.substituters + "\n"
+      + "extra-trusted-public-keys = " + toString cache.trusted-public-keys')
 
   sudo /usr/bin/install -d -m 0755 /etc/nix
   /usr/bin/printf '%s\n' \
@@ -153,8 +149,7 @@ configure_alma_nix() {
     'max-jobs = 2' \
     'cores = 6' \
     'warn-dirty = false' \
-    "extra-substituters = $substituters" \
-    "extra-trusted-public-keys = $trusted_public_keys" \
+    "$cache_settings" \
     | sudo /usr/bin/tee /etc/nix/nix.custom.conf >/dev/null
   /usr/bin/grep -Fqx '!include nix.custom.conf' /etc/nix/nix.conf \
     || /usr/bin/printf '%s\n' '!include nix.custom.conf' \

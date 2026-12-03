@@ -62,23 +62,23 @@ cleanup() {
 trap cleanup EXIT
 
 git clone -q --depth 1 "$REPO" "$WORK_DIR"
-cache_attr() {
-  nix eval --extra-experimental-features nix-command --raw --impure --expr \
-    "builtins.concatStringsSep \" \" (import $WORK_DIR/modules/core/_cache.nix).\"$1\""
-}
+caches=$(nix eval --extra-experimental-features nix-command --json --file "$WORK_DIR/modules/core/_cache.nix")
 NIX_OPTS=(
   --option extra-experimental-features 'nix-command flakes'
   --option download-buffer-size 536870912
-  --option extra-substituters "$(cache_attr substituters)"
-  --option extra-trusted-public-keys "$(cache_attr trusted-public-keys)"
+  --option extra-substituters "$(jq -r '.substituters | join(" ")' <<< "$caches")"
+  --option extra-trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$caches")"
 )
 
-needs_age_key=$(nix eval "${NIX_OPTS[@]}" --json \
+requirements=$(nix eval "${NIX_OPTS[@]}" --json \
   "$WORK_DIR#nixosConfigurations.$HOST.config" \
   --apply 'config:
-    let secrets = config.security.nix-secrets or null; in
-    secrets != null && secrets.enable && secrets.activate.enable &&
-    secrets.activate.method == "activationScripts"')
+    let secrets = config.security.nix-secrets or null; in {
+      needsAgeKey = secrets != null && secrets.enable && secrets.activate.enable &&
+        secrets.activate.method == "activationScripts";
+      grubDevices = config.boot.loader.grub.devices;
+    }')
+needs_age_key=$(jq -r .needsAgeKey <<< "$requirements")
 if [[ $needs_age_key == true ]]; then
   IFS= read -rsp "Age key (AGE-SECRET-KEY-...): " AGE_KEY < /dev/tty
   echo
@@ -87,7 +87,7 @@ fi
 
 # Drop with laptop: its GRUB disk check.
 if [[ $HOST == laptop ]]; then
-  GRUB_DEVICE=$(nix eval "${NIX_OPTS[@]}" --raw "$WORK_DIR#nixosConfigurations.laptop.config.boot.loader.grub.devices" --apply builtins.head)
+  GRUB_DEVICE=$(jq -er '.grubDevices[0]' <<< "$requirements")
   [[ $DEV -ef $GRUB_DEVICE ]] || { echo "The laptop bootloader requires $GRUB_DEVICE" >&2; exit 1; }
 fi
 if [[ -n $(target_mounts) ]]; then
