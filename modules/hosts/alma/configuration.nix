@@ -7,9 +7,6 @@
     inputs.system-manager.lib.makeSystemConfig {
       # The pinned System Manager main still lists only 26.11 after nixos-unstable branched.
       allowUnsupportedNixpkgs = inputs.nixpkgs.lib.trivial.release == "27.05";
-      overlays = [
-        inputs.niri-screenshare.overlays.default
-      ];
       specialArgs = {
         inherit gid inputs primaryGroup uid;
       };
