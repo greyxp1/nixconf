@@ -67,7 +67,7 @@ url = "gh:catppuccin/nix"
 url = "gh:greyxp1/hydro"
 type = "fetch"
 [inputs.cliproxyapi]
-url = "gh:greyxp1/CLIProxyAPI"
+url = "gh:greyxp1/CLIProxyAPI/881f656b107632962d34a30be9aa69777a8f75ae"
 [inputs.rustbg]
 url = "gh:greyxp1/rustbg"
 [inputs.nix-secrets]
