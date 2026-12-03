@@ -11,6 +11,7 @@
   inherit (lib.strings) concatStringsSep;
 
   cfg = config.programs.zoxide;
+  shellIntegration = shell: mkEnableOption "${shell} integration" // {default = true;};
 
   cfgFlags = concatStringsSep " " cfg.flags;
   fishInit = pkgs.runCommandLocal "zoxide-init.fish" {} ''
@@ -23,26 +24,10 @@ in {
     enable = mkEnableOption "zoxide, a smarter cd command that learns your habits";
     package = mkPackageOption pkgs "zoxide" {};
 
-    enableBashIntegration =
-      mkEnableOption "Bash integration"
-      // {
-        default = true;
-      };
-    enableZshIntegration =
-      mkEnableOption "Zsh integration"
-      // {
-        default = true;
-      };
-    enableFishIntegration =
-      mkEnableOption "Fish integration"
-      // {
-        default = true;
-      };
-    enableXonshIntegration =
-      mkEnableOption "Xonsh integration"
-      // {
-        default = true;
-      };
+    enableBashIntegration = shellIntegration "Bash";
+    enableZshIntegration = shellIntegration "Zsh";
+    enableFishIntegration = shellIntegration "Fish";
+    enableXonshIntegration = shellIntegration "Xonsh";
 
     flags = mkOption {
       type = listOf str;
@@ -74,7 +59,7 @@ in {
           source ${fishInit}
         end
       '');
-      xonsh.config = ''
+      xonsh.config = mkIf cfg.enableXonshIntegration ''
         execx($(${getExe cfg.package} init xonsh ${cfgFlags}), 'exec', __xonsh__.ctx, filename='zoxide')
       '';
     };
