@@ -50,6 +50,7 @@
     mutableUsers = false;
     users.grey = {
       isNormalUser = true;
+      linger = true;
       uid = 1000;
       extraGroups = ["networkmanager" "wheel"];
       hashedPasswordFile = "/persistent/passwords/grey";
