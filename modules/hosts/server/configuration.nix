@@ -20,6 +20,7 @@
     ./_modules/docker/docker.nix
     ./_modules/freedns.nix
     ./_modules/website.nix
+    ./_modules/derper.nix
     ./_modules/cliproxyapi.nix
     ./_modules/vaultwarden.nix
     # Drop with alma/laptop:
