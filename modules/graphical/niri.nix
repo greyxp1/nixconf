@@ -1,7 +1,5 @@
 {
-  config,
   inputs,
-  lib,
   pkgs,
   ...
 }: {
@@ -15,7 +13,8 @@
     vellum.enable = true;
     greetd = {
       enable = true;
-      settings.default_session.command = "${lib.getExe' config.services.greetd.package "agreety"} --cmd niri-session";
+      useTextGreeter = true;
+      settings.default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --asterisks --window-padding 2 --remember --theme 'border=magenta;text=white;prompt=magenta;input=white;action=gray;button=magenta;container=black' --cmd niri-session";
     };
     niri-screenshare = {
       enable = true;
@@ -24,6 +23,13 @@
       dynamicCastAutoSelectMonitor = true;
     };
   };
+  preservation.preserveAt."/persistent".directories = [
+    {
+      directory = "/var/cache/tuigreet";
+      user = "greeter";
+      group = "greeter";
+    }
+  ];
   environment = {
     sessionVariables.ACCESSIBILITY_ENABLED = "1";
     pathsToLink = ["/share/applications"];
