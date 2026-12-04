@@ -70,6 +70,6 @@ in {
 
   system = {
     nixos.label = config.networking.hostName;
-    stateVersion = "26.05";
+    stateVersion = "26.11";
   };
 }
