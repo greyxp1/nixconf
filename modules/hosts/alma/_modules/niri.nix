@@ -62,11 +62,6 @@ in {
       mode = "0644";
       replaceExisting = true;
     };
-    "systemd/user/gpu-screen-recorder.service" = {
-      source = "${nixos.programs.gpu-screen-recorder.package}/share/systemd/user/gpu-screen-recorder.service";
-      mode = "0644";
-      replaceExisting = true;
-    };
     "systemd/user/niri-shutdown.target" = {
       source = "${almaNiri}/share/systemd/user/niri-shutdown.target";
       mode = "0644";

@@ -141,12 +141,12 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "lintel",
-    "rev": "da8aa2af6a288636372e187bff5211fc7a3dadd5",
-    "narHash": "sha256-K23lNld7yQEWj+gmvKZL9Jq0+ijW0HnLuGRy6lrPj2U=",
-    "lastModified": 1796314401,
+    "rev": "ae0e0e5e3e43a66b6a9f70db7165d3ea15c2fdec",
+    "narHash": "sha256-XRLnJn0femRXFfu6vv3BFuz6CsMC4o22CKSnax5rfuE=",
+    "lastModified": 1796412123,
     "archive": {
-      "hash": "sha256-Fc8j3h/Vr9tXc4SrG3Z3hm1YzvNogFEoYhVABzR4uk0=",
-      "outHash": "sha256-AFVE6kZR5I5CkdDXgh9xVQklZxnXjqu/PCXDhgDGkg4="
+      "hash": "sha256-Y5km1OMGurpq5mT2JVu5KSIa4MVTnbOg0B/A1TkqBhI=",
+      "outHash": "sha256-apfcH2OMnP3Ch90Hsp1GWQ/v83wxSFzberuFO1GY8N4="
     },
     "public": true
   },
@@ -181,9 +181,9 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "mpv-splice",
-    "rev": "ba22e612b78c9056694f6505def3c1f0e1391f63",
-    "narHash": "sha256-q9wFK4BQpLo1loQT8jgXQm1HT/no9jKFRK9s8e5/JfI=",
-    "lastModified": 1796314983,
+    "rev": "10b09258b450ad3446a4b83fc14811384159efe6",
+    "narHash": "sha256-8KzxBOn3zHkKMK9Q74ooUzA+NSZFrWSbHjQKTqSpy1g=",
+    "lastModified": 1796411965,
     "public": true
   },
   "ncr": {

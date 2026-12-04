@@ -65,6 +65,6 @@
     # Ironlake only supports GLES 2, so Chromium's GLES 3 initialization fails.
     helium.flags = ["--disable-gpu"];
   };
-  programs.gpu-screen-recorder.replay.enable = lib.mkForce false;
+  services.lintel.recording.replay.enable = lib.mkForce false;
   systemd.user.services.swaylock.wantedBy = ["graphical-session.target"];
 }

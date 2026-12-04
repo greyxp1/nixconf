@@ -21,6 +21,17 @@ in {
     };
   };
 
+  services.lintel.recording = {
+    # Dynamic portal streams can initially negotiate a smaller size.
+    resolution = "2560x1440";
+    codec = "hevc";
+    extraArgs = ["-bm" "qp" "-pixfmt" "yuv444" "-ffmpeg-video-opts" "qp=10" "-ffmpeg-opts" "movflags=faststart"];
+    replay = {
+      quality = "18000";
+      resolution = "2560x1440";
+    };
+  };
+
   services.scx-loader = {
     enable = true;
     config.default_sched = "scx_cosmos";
@@ -39,7 +50,6 @@ in {
     (importTree ../../graphical)
     ./_modules/sshfs.nix
     ./_modules/sunshine.nix
-    ./_modules/recording.nix
     ./_modules/at2005usb.nix
     ./_modules/whisrs.nix
     ./_modules/gaming.nix

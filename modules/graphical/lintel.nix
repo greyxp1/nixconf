@@ -12,7 +12,6 @@
   systemctl = lib.getExe' pkgs.systemd "systemctl";
   niri = lib.getExe config.programs.niri.package;
   wallpaper = ./_assets/wallpaper.jpg;
-  audio = "default_output|default_input";
   hasSecrets = config.security.nix-secrets.enable;
   graphical = {
     after = ["graphical-session.target"];
@@ -45,11 +44,19 @@
       icon = toString (powerIcon icon);
     };
 in {
-  imports = [(source + "/nix/module.nix") ../_custom-modules/gpu-screen-recorder.nix];
+  imports = [(source + "/nix/module.nix")];
 
   services.lintel = {
     enable = true;
     package = pkgs.callPackage (source + "/nix/shell.nix") {};
+    recording = {
+      enable = lib.mkDefault true;
+      extraArgs = lib.mkDefault ["-bm" "qp" "-ffmpeg-video-opts" "qp=10" "-ffmpeg-opts" "movflags=faststart"];
+      replay = {
+        enable = lib.mkDefault true;
+        extraArgs = lib.mkDefault ["-ffmpeg-opts" "movflags=faststart"];
+      };
+    };
     mail = "greyxp999@gmail.com";
     mailPasswordFile = lib.mkIf hasSecrets config.security.nix-secrets.secrets."lintel/mail-password".path;
   };
@@ -114,34 +121,13 @@ in {
         XF86AudioMute.action.spawn = [(lib.getExe pkgs.playerctl) "play-pause"];
         "Alt+Space".action.spawn = lib.mkForce [shell "picker" "apps"];
         "Mod+Shift+Escape".action.spawn = lib.mkForce [shell "picker" "apps" "--search" "Session"];
-        "Mod+Shift+Print".action.spawn-sh = lib.mkDefault config.programs.gpu-screen-recorder.recording.toggleCommand;
       }
-      // lib.optionalAttrs config.programs.gpu-screen-recorder.replay.enable {
-        "Mod+Print".action.spawn = lib.mkDefault [
-          "systemctl"
-          "--user"
-          "kill"
-          "--kill-whom=main"
-          "--signal=USR1"
-          "gpu-screen-recorder.service"
-        ];
+      // lib.optionalAttrs config.services.lintel.recording.enable {
+        "Mod+Shift+Print".action.spawn = lib.mkDefault [shell "record" "toggle"];
+      }
+      // lib.optionalAttrs config.services.lintel.recording.replay.enable {
+        "Mod+Print".action.spawn = lib.mkDefault [shell "record" "replay"];
       };
-  };
-
-  programs.gpu-screen-recorder = {
-    replay = {
-      enable = lib.mkDefault true;
-      settings = {
-        CODEC = lib.mkDefault "av1";
-        REPLAYDURATION = lib.mkDefault "120";
-        AUDIO_DEVICE = lib.mkDefault audio;
-        OUTPUTDIR = lib.mkDefault "%h/Videos";
-      };
-    };
-    recording = {
-      enable = lib.mkDefault true;
-      extraArgs = lib.mkDefault ["-a" audio "-bm" "qp" "-ffmpeg-video-opts" "qp=10"];
-    };
   };
 
   services.systemd-lock-handler.enable = true;

@@ -73,8 +73,8 @@
               action.spawn = "niri-swap-outputs";
             };
           };
-          programs.gpu-screen-recorder.replay.settings.CODEC = lib.mkForce "h264";
-          programs.gpu-screen-recorder.recording.extraArgs = ["-k" "h264"];
+          services.lintel.recording.replay.codec = lib.mkForce "h264";
+          services.lintel.recording.codec = lib.mkForce "h264";
           systemd.user.services.systemd-lock-handler.serviceConfig = {
             ExecStart = "${pkgs.systemd-lock-handler}/lib/systemd-lock-handler";
             Type = "notify";
