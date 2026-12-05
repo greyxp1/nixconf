@@ -104,6 +104,10 @@ in {
   programs.niri.settings = {
     layer-rules = [
       {
+        matches = [{namespace = "^desktop-notification$";}];
+        block-out-from = "screencast";
+      }
+      {
         matches = [{namespace = "^(top-bar|desktop-notification|lintel-picker)$";}];
         background-effect = {
           blur = true;
