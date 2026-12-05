@@ -261,7 +261,7 @@ in {
         - Keep Alma-specific selection, exclusions, overrides and compatibility under `modules/hosts/alma` and adapt Alma to shared NixOS configuration, never the reverse. Shared modules hold no values or comments chosen for Alma.
         - Alma is a portable school SSD whose network blocks HTTP and ICMP. Use direct HTTPS repositories, never ping as a connectivity gate. Preserve SELinux-labelled local boot/login launchers, native TTY2 recovery and verified tty1 graphical login before recommending a reboot.
       '';
-      # Drop with alma: the phone-on-Alma route in this skill.
+      # Drop with alma: its mention in the phone host list.
       android-device = ''
         ---
         name: android-device
@@ -269,7 +269,7 @@ in {
         ---
         Install release builds, since debug builds feel laggy. Build in the project's Nix environment, or a temporary `nix-shell` with a JDK and an `androidenv` SDK whose `GRADLE_OPTS` points `aapt2FromMavenOverride` at the SDK's aapt2. Stop Gradle and Kotlin daemons afterwards, without letting `pkill -f` match its own command.
 
-        My Pixel is on this host's `adb` or, when I'm at school, on Alma through `tailscale ssh grey@alma`. Copy the APK to a temporary file there before `adb install`, because `adb shell` consumes stdin. Installing and driving the app under development is authorized, but check `topResumedActivity` on its own before each install or input. When another app is in front, ask through the question UI with a "Continue" choice before taking over the phone.
+        Before reporting my Pixel unavailable, check `adb devices -l` locally and on all reachable user hosts, including `desktop`, `alma` and other online hosts from `tailscale status`. Use `tailscale ssh grey@<host>`. Copy the APK to a temporary file on the connected host before `adb install`, because `adb shell` consumes stdin. Installing and driving the app under development is authorized, but check `topResumedActivity` on its own before each install or input. When another app is in front, ask through the question UI with a "Continue" choice before taking over the phone.
 
         T3 device tools cover emulators, so drive the phone with `adb shell input`. Check results with `screencap` scaled down or cropped, `screenrecord` for animations and `uiautomator dump` for coordinates.
       '';
