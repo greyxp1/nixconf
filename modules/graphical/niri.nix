@@ -4,7 +4,7 @@
   ...
 }: {
   imports = [
-    ../_custom-modules/niri.nix
+    inputs.niri.nixosModules.default
     inputs.niri-screenshare.nixosModules.default
     inputs.perch.nixosModules.default
     inputs.vellum.nixosModules.default
@@ -44,7 +44,6 @@
     perch.enable = true;
     niri = {
       enable = true;
-      package = inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.niri;
       settings = {
         workspaces = {
           browser = {};

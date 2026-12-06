@@ -207,9 +207,9 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "niri",
-    "rev": "4fee8912f9ee285a742902545f71c206ac8858ab",
-    "narHash": "sha256-TEZgSLddsdgyj2nKPcBX8OxB0CAv8By5BbtXQj9rLLw=",
-    "lastModified": 1796393687,
+    "rev": "9997a16d65238154ad145f3daa895ebdba9fb30d",
+    "narHash": "sha256-l+4xM31uSL2Ad9g/sEiLZqXX+wuESugNc+m8+Hq7G0w=",
+    "lastModified": 1796518275,
     "public": true
   },
   "niri-screenshare": {
