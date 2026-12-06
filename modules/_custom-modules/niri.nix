@@ -23,6 +23,8 @@
         builtins.elem name ["position" "default-floating-position"]
         || (name == "variable-refresh-rate" && v ? on-demand)
       then "${value name} ${properties v}"
+      else if name == "block-out-from" && v ? target
+      then "${value name} ${value v.target} ${properties (removeAttrs v ["target"])}"
       else block name "" (nodes v)
     else if builtins.isList v && lib.all builtins.isAttrs v
     then block name "" (lib.concatMapStringsSep "\n" nodes v)

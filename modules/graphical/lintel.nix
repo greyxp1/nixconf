@@ -105,7 +105,10 @@ in {
     layer-rules = [
       {
         matches = [{namespace = "^desktop-notification$";}];
-        block-out-from = "screencast";
+        block-out-from = {
+          target = "screencast";
+          kind = "hide";
+        };
       }
       {
         matches = [{namespace = "^(top-bar|desktop-notification|lintel-picker)$";}];
