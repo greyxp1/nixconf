@@ -267,7 +267,7 @@ in {
         name: android-device
         description: "Use when building, installing or checking an Android app on my phone."
         ---
-        Install release builds, since debug builds feel laggy. Build in the project's Nix environment, or a temporary `nix-shell` with a JDK and an `androidenv` SDK whose `GRADLE_OPTS` points `aapt2FromMavenOverride` at the SDK's aapt2. Stop Gradle and Kotlin daemons afterwards, without letting `pkill -f` match its own command.
+        Install release builds, since debug builds feel laggy. Build in the project's Nix environment, or a temporary `nix-shell` with a JDK and an `androidenv` SDK whose `GRADLE_OPTS` points `aapt2FromMavenOverride` at the SDK's aapt2. Sign Sunlith release APKs with `server`'s `/home/grey/.android/debug.keystore`, which matches the `KEYSTORE_BASE64` Actions secret on `greyxp1/sunlith` so local installs and GitHub Releases update in place. Stop Gradle and Kotlin daemons afterwards, without letting `pkill -f` match its own command.
 
         Before reporting my Pixel unavailable, check `adb devices -l` locally and on all reachable user hosts, including `desktop`, `alma` and other online hosts from `tailscale status`. Use `tailscale ssh grey@<host>`. Copy the APK to a temporary file on the connected host before `adb install`, because `adb shell` consumes stdin. Installing and driving the app under development is authorized, but check `topResumedActivity` on its own before each install or input. When another app is in front, ask through the question UI with a "Continue" choice before taking over the phone.
 
