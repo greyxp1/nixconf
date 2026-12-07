@@ -39,6 +39,11 @@ in {
 
   security.nix-secrets.secrets."desktop/tailscale-state" = {};
 
+  services.tailscale = {
+    useRoutingFeatures = "server";
+    extraSetFlags = ["--advertise-exit-node=true"];
+  };
+
   # The first login works without secrets. Seed client state when it becomes available.
   systemd.tmpfiles.rules = [
     "C- ${tailscaleState} 0600 root root - ${secrets."desktop/tailscale-state".path}"

@@ -5,20 +5,40 @@
   ...
 }: let
   cache = import ../_cache.nix;
+  tailscale = "${pkgs.tailscale}/bin/tailscale";
+  jq = "${pkgs.jq}/bin/jq";
   schoolExitNode = pkgs.writeShellScript "alma-school-exit-node" ''
     set -euo pipefail
+    status=$(${tailscale} status --json)
+    current=$(${jq} -r '.ExitNodeStatus.TailscaleIPs[0] // "" | split("/")[0]' <<< "$status")
     exit_node=""
     # Classrooms advertise either the school domain or a DNS search subdomain.
-    if /usr/bin/nmcli -g IP4.DOMAIN,IP4.SEARCHES device show | ${pkgs.jq}/bin/jq -Rse '
+    if /usr/bin/nmcli -g IP4.DOMAIN,IP4.SEARCHES device show | ${jq} -Rse '
       [splits("[[:space:],:]+")]
       | any(. == "cmontmorency.qc.ca" or endswith(".cmontmorency.qc.ca"))
     ' >/dev/null; then
-      exit_node=$(${pkgs.tailscale}/bin/tailscale status --json | ${pkgs.jq}/bin/jq -r '
-        [.Peer[]? | select(.HostName == "server" and .Online and .ExitNodeOption)
-          | .TailscaleIPs[0]][0] // ""
+      candidates=$(${jq} -r '
+        ["server", "desktop"][] as $host
+        | .Peer[]?
+        | select(.HostName == $host and .Online and .ExitNodeOption)
+        | .TailscaleIPs[0] // empty
+      ' <<< "$status")
+      while IFS= read -r candidate; do
+        if [[ -n "$candidate" ]] &&
+          ${tailscale} ping --until-direct=false -c 1 --timeout=3s "$candidate" >/dev/null 2>&1; then
+          exit_node=$candidate
+          break
+        fi
+      done <<< "$candidates"
+    fi
+    if [[ -z "$current" && -z "$exit_node" ]]; then
+      # A disappeared peer can leave an exit node configured with no status IP.
+      current=$(${tailscale} debug prefs | ${jq} -r '
+        first(.ExitNodeID, .ExitNodeIP, .AutoExitNode | select(. != null and . != "")) // ""
       ')
     fi
-    ${pkgs.tailscale}/bin/tailscale set --exit-node="$exit_node" --exit-node-allow-lan-access
+    [[ "$current" == "$exit_node" ]] ||
+      ${tailscale} set --exit-node="$exit_node" --exit-node-allow-lan-access
   '';
 in {
   imports = [
@@ -173,12 +193,12 @@ in {
       wantedBy = ["timers.target"];
       timerConfig = {
         OnBootSec = "30s";
-        OnUnitActiveSec = "30s";
+        OnUnitActiveSec = "15s";
         AccuracySec = "1s";
       };
     };
     services.alma-school-exit-node = {
-      description = "Use server as an exit node on the school network";
+      description = "Select a reachable Tailscale exit node on the school network";
       wantedBy = ["multi-user.target"];
       unitConfig.StartLimitIntervalSec = 0;
       after = ["NetworkManager.service" "tailscaled.service"];
