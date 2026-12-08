@@ -52,6 +52,10 @@ in {
   };
 
   systemd = {
+    user.tmpfiles.rules = [
+      "e %C/iets/roots - - - 1d"
+    ];
+
     services = {
       systemd-udevd.postStart = "${pkgs.systemd}/bin/udevadm trigger --subsystem-match=block --action=change";
       nix-daemon.serviceConfig = daemonResources;
