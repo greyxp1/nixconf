@@ -65,6 +65,12 @@ in {
     install_helium_policy /etc/helium/policies/managed/helium.json
   '';
   alma.activation.finish = ''
+    if [[ -f /usr/share/applications/onlyoffice-desktopeditors.desktop ]]; then
+      /usr/bin/install -d -m 0755 /usr/local/share/applications
+      /usr/bin/sed 's|^Exec=/usr/bin/onlyoffice-desktopeditors|& --xdg-desktop-portal|' \
+        /usr/share/applications/onlyoffice-desktopeditors.desktop \
+        > /usr/local/share/applications/onlyoffice-desktopeditors.desktop
+    fi
     /usr/bin/systemctl disable --now home-manager-grey.service 2>/dev/null || true
     if [[ -x /usr/sbin/restorecon ]]; then
       /usr/sbin/restorecon -RF \
