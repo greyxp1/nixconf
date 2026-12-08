@@ -73,6 +73,14 @@
               action.spawn = "niri-swap-outputs";
             };
           };
+          programs.niri.settings.window-rules = [
+            {
+              matches = [{"app-id" = "^ONLYOFFICE$";}];
+              # xwayland-satellite reports its saved output-sized geometry as a fullscreen request.
+              open-fullscreen = false;
+              open-maximized-to-edges = true;
+            }
+          ];
           services.lintel.recording.replay.codec = lib.mkForce "h264";
           services.lintel.recording.codec = lib.mkForce "h264";
           systemd.user.services.systemd-lock-handler.serviceConfig = {
