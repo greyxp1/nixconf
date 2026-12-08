@@ -77,7 +77,7 @@ url = "gh:manic-systems/tack"
 # Uses its own nixpkgs to match the builds on cache.manic.systems.
 exclude_follow = ["nixpkgs"]
 [inputs.t3code]
-url = "gh:greyxp1/t3code-flake"
+url = "gh:greyxp1/t3-flake"
 # Uses its own nixpkgs to match the packages built by CI.
 exclude_follow = ["nixpkgs"]
 
