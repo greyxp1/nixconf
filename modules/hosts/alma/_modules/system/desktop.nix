@@ -36,6 +36,14 @@ in {
         compression-algorithm = zstd
         swap-priority = 5
       '';
+      # dbus-broker 36 and older mismatch argN rules, so niri's JobRemoved
+      # waits time out. The Nix launcher otherwise reads Alma's empty
+      # /etc/dbus-1/session.conf.
+      "systemd/user/dbus-broker.service.d/nixconf.conf" = ''
+        [Service]
+        ExecStart=
+        ExecStart=${pkgs.dbus-broker}/bin/dbus-broker-launch --scope user --config-file /usr/share/dbus-1/session.conf
+      '';
     }
     // lib.genAttrs (map (service: "systemd/user/${service}.service.d/native-data.conf") [
       "pipewire"
