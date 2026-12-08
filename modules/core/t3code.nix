@@ -2,6 +2,7 @@
   config,
   inputs,
   lib,
+  options,
   pkgs,
   ...
 }: let
@@ -24,10 +25,217 @@
     then "http://${hub.settings.server.host}:${toString hub.settings.server.port}"
     else "https://greyxp1.root.sx";
   graphical = config.services.graphical-desktop.enable;
+  overlay = pkgs.stdenv.mkDerivation {
+    name = "t3-overlay";
+    src = pkgs.writeText "t3-overlay.c" ''
+      #include <webkit/webkit.h>
+
+      static const char home[] = "https://app.t3.codes/";
+      // User-level !important beats the theme's author rules and inline variables.
+      static const char page_css[] =
+        "html, body { background: transparent !important; }"
+        "html, [data-app-sidebar] {"
+        "  --background: transparent !important;"
+        "  --app-chrome-background: transparent !important;"
+        "  --toolbar-background: transparent !important;"
+        "  --sidebar: transparent !important;"
+        "  --sidebar-stage-fade: transparent !important;"
+        "  --card: transparent !important;"
+        "  --surface-raised: transparent !important;"
+        "  --message-surface: transparent !important;"
+        "}";
+      // Retries because the composer mounts after the page finishes loading.
+      static const char focus_js[] =
+        "(function focus(tries) {"
+        "  const editor = document.querySelector('[data-testid=\"composer-editor\"]');"
+        "  if (editor) editor.focus();"
+        "  else if (tries) setTimeout(focus, 100, tries - 1);"
+        "})(50)";
+      // Attaches through the composer's file picker input once the composer mounts.
+      static const char snap_js[] =
+        "const wait = async find => {"
+        "  for (let tries = 300; tries; tries--) {"
+        "    await new Promise(resolve => setTimeout(resolve, 100));"
+        "    const found = find();"
+        "    if (found) return found;"
+        "  }"
+        "  throw new Error('composer not ready');"
+        "};"
+        "const input = await wait(() => document.querySelector('form[data-chat-composer-form] input[type=file]'));"
+        "const files = new DataTransfer();"
+        "files.items.add(new File([Uint8Array.from(atob(png), c => c.charCodeAt(0))], 'screenshot.png', { type: 'image/png' }));"
+        "input.files = files.files;"
+        "input.dispatchEvent(new Event('change', { bubbles: true }));";
+      static char *last_url, *pending;
+      static gboolean left;
+
+      static void focus_composer(WebKitWebView *view) {
+        gtk_widget_grab_focus(GTK_WIDGET(view));
+        webkit_web_view_evaluate_javascript(view, focus_js, -1, NULL, NULL, NULL, NULL, NULL);
+      }
+
+      static void show(GtkWindow *window) {
+        gtk_window_present(window);
+        focus_composer(WEBKIT_WEB_VIEW(gtk_window_get_child(window)));
+      }
+
+      static void snapped(GObject *view, GAsyncResult *result, gpointer data) {
+        g_autoptr(GError) error = NULL;
+        g_autoptr(JSCValue) value = webkit_web_view_call_async_javascript_function_finish(WEBKIT_WEB_VIEW(view), result, &error);
+        if (error)
+          g_warning("snap: %s", error->message);
+      }
+
+      static void send_pending(WebKitWebView *view) {
+        if (!pending || webkit_web_view_is_loading(view))
+          return;
+        GVariantDict args;
+        g_variant_dict_init(&args, NULL);
+        g_variant_dict_insert(&args, "png", "s", pending);
+        webkit_web_view_call_async_javascript_function(view, snap_js, -1, g_variant_dict_end(&args),
+                                                       NULL, NULL, NULL, snapped, NULL);
+        g_clear_pointer(&pending, g_free);
+      }
+
+      static void capture(GtkWindow *window) {
+        g_autoptr(GBytes) png = NULL;
+        g_autoptr(GSubprocess) niri = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_PIPE, NULL,
+                                                       "niri", "msg", "screenshot", "--target", "screen", "--stdout", NULL);
+        if (!niri || !g_subprocess_communicate(niri, NULL, NULL, &png, NULL, NULL) || !g_subprocess_get_successful(niri))
+          return;
+        g_free(pending);
+        pending = g_base64_encode(g_bytes_get_data(png, NULL), g_bytes_get_size(png));
+        send_pending(WEBKIT_WEB_VIEW(gtk_window_get_child(window)));
+      }
+
+      static gboolean capture_and_show(gpointer window) {
+        capture(window);
+        show(window);
+        return G_SOURCE_REMOVE;
+      }
+
+      static void loaded(WebKitWebView *view, WebKitLoadEvent event) {
+        if (event != WEBKIT_LOAD_FINISHED)
+          return;
+        focus_composer(view);
+        send_pending(view);
+      }
+
+      static void remember(WebKitWebView *view) {
+        const char *uri = webkit_web_view_get_uri(view);
+        if (uri && g_str_has_prefix(uri, home))
+          g_file_set_contents(last_url, uri, -1, NULL);
+      }
+
+      static GtkWindow *create(GtkApplication *app) {
+        WebKitNetworkSession *session = webkit_network_session_get_default();
+        const char *data = webkit_website_data_manager_get_base_data_directory(
+          webkit_network_session_get_website_data_manager(session));
+        g_autofree char *cookies = g_build_filename(data, "cookies.sqlite", NULL);
+        g_autofree char *saved = NULL;
+        webkit_cookie_manager_set_persistent_storage(webkit_network_session_get_cookie_manager(session),
+                                                     cookies, WEBKIT_COOKIE_PERSISTENT_STORAGE_SQLITE);
+        last_url = g_build_filename(data, "last-url", NULL);
+        g_file_get_contents(last_url, &saved, NULL, NULL);
+        // T3 Code follows prefers-color-scheme, which WebKit takes from this setting.
+        g_object_set(gtk_settings_get_default(), "gtk-interface-color-scheme", GTK_INTERFACE_COLOR_SCHEME_LIGHT, NULL);
+        GtkCssProvider *css = gtk_css_provider_new();
+        gtk_css_provider_load_from_string(css, "window { background: transparent; }");
+        gtk_style_context_add_provider_for_display(gdk_display_get_default(), GTK_STYLE_PROVIDER(css),
+                                                   GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+        GtkWidget *view = webkit_web_view_new();
+        webkit_web_view_set_background_color(WEBKIT_WEB_VIEW(view), &(GdkRGBA){0, 0, 0, 0});
+        webkit_user_content_manager_add_style_sheet(
+          webkit_web_view_get_user_content_manager(WEBKIT_WEB_VIEW(view)),
+          webkit_user_style_sheet_new(page_css, WEBKIT_USER_CONTENT_INJECT_TOP_FRAME,
+                                      WEBKIT_USER_STYLE_LEVEL_USER, NULL, NULL));
+        webkit_settings_set_javascript_can_access_clipboard(webkit_web_view_get_settings(WEBKIT_WEB_VIEW(view)), TRUE);
+        webkit_web_view_load_uri(WEBKIT_WEB_VIEW(view), saved ? saved : home);
+        g_signal_connect(view, "notify::uri", G_CALLBACK(remember), NULL);
+        g_signal_connect(view, "load-changed", G_CALLBACK(loaded), NULL);
+        GtkWindow *window = GTK_WINDOW(gtk_application_window_new(app));
+        gtk_window_set_decorated(window, FALSE);
+        gtk_window_set_default_size(window, 540, 420);
+        gtk_window_set_hide_on_close(window, TRUE);
+        gtk_window_set_child(window, view);
+        return window;
+      }
+
+      static int command_line(GtkApplication *app, GApplicationCommandLine *cmd) {
+        int argc;
+        g_auto(GStrv) argv = g_application_command_line_get_arguments(cmd, &argc);
+        gboolean flip = argc > 1 && g_str_equal(argv[1], "flip");
+        gboolean snap = argc > 1 && g_str_equal(argv[1], "snap");
+        GtkWindow *window = gtk_application_get_active_window(app);
+        if (!window)
+          window = create(app);
+        gboolean visible = gtk_widget_get_visible(GTK_WIDGET(window));
+        if (flip)
+          left = !left;
+        gtk_window_set_title(window, left ? "t3-left" : "t3-right");
+        // Hiding unmaps the toplevel, so Niri places it on the focused output and corner when it returns.
+        gtk_widget_set_visible(GTK_WIDGET(window), FALSE);
+        if (snap)
+          // Waits out Niri's close animation so the overlay stays out of its own screenshot.
+          g_timeout_add(visible ? 250 : 0, capture_and_show, window);
+        else if (flip || !visible)
+          show(window);
+        return 0;
+      }
+
+      int main(int argc, char **argv) {
+        g_autoptr(GtkApplication) app = gtk_application_new("dev.grey.t3overlay", G_APPLICATION_HANDLES_COMMAND_LINE);
+        g_signal_connect(app, "command-line", G_CALLBACK(command_line), NULL);
+        return g_application_run(G_APPLICATION(app), argc, argv);
+      }
+    '';
+    dontUnpack = true;
+    nativeBuildInputs = [pkgs.pkg-config pkgs.wrapGAppsHook4];
+    buildInputs = [pkgs.glib-networking pkgs.webkitgtk_6_0];
+    installPhase = "mkdir -p $out/bin && $CC -Wall $src -o $out/bin/t3-overlay $(pkg-config --cflags --libs webkitgtk-6.0)";
+  };
 in {
   imports = [
     inputs.browse.nixosModules.default
     inputs.t3code.nixosModules.default
+    # Server imports no Niri settings.
+    {
+      config = lib.optionalAttrs (options ? programs.niri.settings) {
+        programs.niri.settings = {
+          binds."Mod+S".action.spawn = "${overlay}/bin/t3-overlay";
+          binds."Mod+Shift+S".action.spawn = ["${overlay}/bin/t3-overlay" "snap"];
+          binds."Mod+Shift+N".action.spawn = ["${overlay}/bin/t3-overlay" "flip"];
+          window-rules = [
+            {
+              matches = [{"app-id" = "^dev\\.grey\\.t3overlay$";}];
+              open-floating = true;
+              opacity = 0.75;
+              focus-ring.off = {};
+              border.off = {};
+              shadow.off = {};
+              default-floating-position = {
+                x = 0;
+                y = 0;
+                relative-to = "bottom-right";
+              };
+            }
+            {
+              matches = [
+                {
+                  "app-id" = "^dev\\.grey\\.t3overlay$";
+                  title = "^t3-left$";
+                }
+              ];
+              default-floating-position = {
+                x = 0;
+                y = 0;
+                relative-to = "bottom-left";
+              };
+            }
+          ];
+        };
+      };
+    }
   ];
 
   security.nix-secrets.secrets."cliproxyapi/client-key" = {
