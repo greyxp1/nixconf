@@ -110,6 +110,8 @@ in {
       };
     };
 
+    providers.opencode.enable = true;
+
     providers.codex = {
       enable = true;
       instructions = ''

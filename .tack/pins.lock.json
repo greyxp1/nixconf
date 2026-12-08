@@ -321,9 +321,9 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "t3-flake",
-    "rev": "4712fb4729009cfb57c00594cf12e38961a9e427",
-    "narHash": "sha256-JKu01RZMAF6u5MQQEoEd8oqz/e+QzpROi0qC5CKVnDg=",
-    "lastModified": 1796764188,
+    "rev": "9569bd0d9460f6b9dff2ad7b3934a41073b357d1",
+    "narHash": "sha256-pO7iBmmmGo1TcD4j/noOl23HZuj9A0HvZjt9UCFzbWU=",
+    "lastModified": 1796766628,
     "public": true
   },
   "tack": {
