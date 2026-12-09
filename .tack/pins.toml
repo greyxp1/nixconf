@@ -70,6 +70,8 @@ type = "fetch"
 url = "gh:greyxp1/CLIProxyAPI/881f656b107632962d34a30be9aa69777a8f75ae"
 [inputs.rustbg]
 url = "gh:greyxp1/rustbg"
+[inputs.quire]
+url = "gh:greyxp1/quire"
 [inputs.nix-secrets]
 url = "gh:unnamed-systems/nix-secrets"
 [inputs.tack]

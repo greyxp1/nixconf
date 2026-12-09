@@ -25,6 +25,7 @@
     "nixpkgs": "github:nixos/nixpkgs/nixos-unstable",
     "perch": "github:greyxp1/perch",
     "preservation": "github:nix-community/preservation",
+    "quire": "github:greyxp1/quire",
     "relay": "github:greyxp1/Relay",
     "rustbg": "github:greyxp1/rustbg",
     "sunshine": "git+https://github.com/LizardByte/Sunshine?rev=774be88e41b5ddfe6cea5baab4ad658e3cb4adde",
@@ -280,6 +281,15 @@
     "rev": "00be7f7dd1a11ae0605386f2272288de7cf33abe",
     "narHash": "sha256-s/A2rSO2Ndf8Y5yiouesnI/3Zkn9pmVGF2NxFxOUvx8=",
     "lastModified": 1792953443
+  },
+  "quire": {
+    "type": "github",
+    "owner": "greyxp1",
+    "repo": "quire",
+    "rev": "dddf8f1a4aeb7f3468179474f2370a3b7ce6d216",
+    "narHash": "sha256-oZhDtrOprRHShqLC6UdWJKYoa1SZaEva0JZLlyK9wBU=",
+    "lastModified": 1796858209,
+    "public": true
   },
   "relay": {
     "type": "github",

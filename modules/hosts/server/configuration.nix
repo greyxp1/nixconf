@@ -23,6 +23,7 @@
     ./_modules/derper.nix
     ./_modules/cliproxyapi.nix
     ./_modules/vaultwarden.nix
+    ./_modules/quire.nix
     # Drop with alma/laptop:
     ./_modules/harmonia.nix
   ];

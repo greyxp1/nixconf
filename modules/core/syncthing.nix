@@ -18,7 +18,9 @@
   host = config.networking.hostName;
   # Every device connects directly to every other, so syncing never waits on one host.
   peers = lib.removeAttrs devices [host];
+  computers = ["alma" "desktop" "laptop" "server"];
   notes = "/home/grey/Sync/Notes";
+  books = "/home/grey/Sync/Books";
   backup = "/home/grey/Sync/Backups/vaultwarden";
   privateDirectory = {
     user = "grey";
@@ -59,8 +61,19 @@ in {
       };
       folders.vaultwarden = lib.mkIf (builtins.elem host ["desktop" "laptop" "server"]) {
         path = if host == "server" then "/var/backup/vaultwarden" else backup;
-        devices = builtins.filter (device: device != host) ["alma" "desktop" "laptop" "server"];
+        devices = lib.remove host computers;
         type = lib.mkIf (host == "server") "sendonly";
+      };
+      # Quire server's library, kept off the phone, which the server serves instead.
+      folders.books-server = {
+        path = "${books}/Server";
+        devices = lib.remove host computers;
+        fsWatcherDelayS = 1;
+      };
+      folders.books-phone = {
+        path = "${books}/Phone";
+        devices = lib.attrNames peers;
+        fsWatcherDelayS = 1;
       };
       options.urAccepted = -1;
     };
@@ -69,9 +82,10 @@ in {
     (lib.mkIf ((config.services.syncthing.settings.folders.vaultwarden.path or null) == backup)
       (lib.genAttrs [(dirOf backup) backup "${backup}/.stfolder"] (_: {d = privateDirectory;})))
     {
-      "/home/grey/Sync".d = lib.mkIf (host != "server") privateDirectory;
-      # Owned by grey, as tmpfiles would otherwise create the folder as root for the file below.
+      "/home/grey/Sync".d = privateDirectory;
+      # Owned by grey, as tmpfiles would otherwise create these as root for the paths below.
       ${notes}.d = privateDirectory;
+      ${books}.d = privateDirectory;
       # Ignore patterns stay per device, so Obsidian keeps its settings on the phone.
       "${notes}/.stignore".f = {
         user = "grey";
