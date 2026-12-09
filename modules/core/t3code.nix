@@ -46,12 +46,12 @@ in {
     settings.enableAgentBrowserAccess = false;
     settings.enableAgentDeviceAccess = false;
     settings.defaultModelSelection = {
-      instanceId = "antigravity";
-      model = agentModels.neon;
+      instanceId = "claudeAgent";
+      model = agentModels.claude;
       options = [
         {
-          id = "thought_level";
-          value = reasoningEffort.neon;
+          id = "effort";
+          value = reasoningEffort.claude;
         }
       ];
     };
@@ -89,15 +89,15 @@ in {
         apiKeyFile = clientKey;
         models = [antigravityModel];
       };
-      instructions = ''
-        # Neon
-        - Neon leads new T3 threads as a thin coordinator for conversation, decisions and tiny edits, delegating real work to conserve its weekly pool instead of doing multi-step reads, edits, builds or deploys itself. Default delegated work to `claude`, including investigation, reproduction, design, implementation, refactors, routine edits, builds, tests, git/pin/deploy ops and single-model reviews. Reserve `codex` for interactive browser, desktop or device work, council second opinions, or explicit requests. Explicit model requests override these defaults. In T3, use the T3 Code MCP `delegate_task` for handoffs and reviews, pass scope, reproduction and acceptance criteria, and keep one writer at a time.
-        - If a delegated subagent refuses or exits without using tools on a benign task, reword the brief in plain engineering terms and retry that model instead of absorbing the work into Neon.
-      '';
     };
 
     providers.claudeCode = {
       enable = true;
+      instructions = ''
+        # Claude
+        - Claude leads new T3 threads as the orchestrator for conversation, decisions, integration and small edits, delegating multi-step investigation, implementation, builds, tests and git/pin/deploy ops to fresh subagents. Route performance optimizations and user-facing docs, manuals and CLI help to `neon`, interactive browser, desktop or device work and council second opinions to `codex`, and other delegated work to `claude`. Explicit model requests override these defaults. In T3, use the T3 Code MCP `delegate_task` for handoffs and reviews, pass scope, reproduction and acceptance criteria, and keep one writer at a time.
+        - If a delegated subagent refuses or exits without using tools on a benign task, reword the brief in plain engineering terms and retry that model instead of absorbing the work.
+      '';
       settings = {
         effortLevel = reasoningEffort.claude;
         env.ANTHROPIC_BASE_URL = proxyEndpoint;
@@ -326,7 +326,7 @@ in {
         ---
         By default, run the goal-driven council refinement loop on the current change, fixing verified findings and simplifying the diff. Stay read-only for a single pass only when the user asks for advice, an audit or a review without edits. Resolve the repository, intended behavior, requested scope and relevant callers. Review complete diffs and uncommitted work, treating a requested series as a whole. For audits, map the requested codebase or subsystem and mark unassessed areas.
 
-        Council runs fresh `claude` and `codex` reviewers in parallel with complementary lenses: `claude` checks architecture, contracts, simplicity and maintainability, while `codex` checks edge cases, callers, state/lifecycle bugs and concrete failure paths. Use one fresh `claude` reviewer instead when the user asks for a quick or single-reviewer pass, or for Round 3 sign-off. Add `neon` only when a three-model council is explicitly requested, avoiding a redundant `neon` reviewer when `neon` already leads the thread. Resolve shared model aliases and supported options through the harness. When a reviewer is unavailable, such as after a usage-limit error, cover its lens with another fresh `claude` reviewer and note the fallback in the review. Missing or failed reviews are not approval.
+        Council runs fresh `claude`, `codex` and `neon` reviewers in parallel with complementary lenses: `claude` checks architecture, contracts, simplicity and maintainability, `codex` checks edge cases, callers, state/lifecycle bugs and concrete failure paths, and `neon` checks performance and user-facing docs, manuals and CLI help. Use one fresh `claude` reviewer instead when the user asks for a quick or single-reviewer pass, or for Round 3 sign-off. Resolve shared model aliases and supported options through the harness. When a reviewer is unavailable, such as after a usage-limit error, cover its lens with another fresh `claude` reviewer and note the fallback in the review. Missing or failed reviews are not approval.
 
         Give reviewers fresh contexts and scoped briefs with the repository, commit range or changed paths, relevant callers, round goal, concrete failure conditions and verification results, letting them read the diff themselves rather than pasting it. Allow inspection beyond touched files, keeping reviewers read-only with no nested agents or skill loading. Reviewers send one final report, rerunning builds or tests only to check a specific finding. Council's first pass gives each reviewer the same raw evidence without the others' conclusions.
 
@@ -337,7 +337,7 @@ in {
         Verify and deduplicate findings, distinguishing introduced regressions, pre-existing defects and optional preferences. Report pre-existing defects separately and keep unrelated fixes out of scope. Identify the bug class and check relevant callers for other instances so one fix covers the supported scope. Judge findings by evidence and impact rather than votes or agreement, and reject findings that add code or machinery without a concrete failure path.
 
         When refining or running a fix-and-review loop, establish relevant test, build and behavior baselines before edits, verify affected behavior after each cohesive fix, and use at most three goal-driven rounds unless the user extends the cap:
-        - Round 1 (Correctness and architecture): Review the full scope with the council (`claude` and `codex` in parallel) for bugs, broken invariants, integration issues and wrong abstractions. Fix supported findings with `claude`, and track fixed, disputed and open findings in the existing plan or brief.
+        - Round 1 (Correctness and architecture): Review the full scope with the council for bugs, broken invariants, integration issues and wrong abstractions. Fix supported findings with `claude`, and track fixed, disputed and open findings in the existing plan or brief.
         - Round 2 (Simplification and code reduction): Review the updated diff to shrink code and remove unnecessary complexity, redundant checks, helpers, fallbacks and Round 1 bloat while preserving required behavior and checking Round 1 fixes for regressions. Use one fresh `claude` reviewer, or council only if requested on a large change. Apply simplifications that measurably reduce code size or complexity and re-verify.
         - Round 3 (Final regression sign-off): Run only if Round 2 changed code. Use one fresh `claude` reviewer on changed behavior and open findings only, blocking solely on real regressions or broken invariants and rejecting speculative edge cases, style nitpicks or scope expansion.
 
