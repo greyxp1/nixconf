@@ -37,7 +37,8 @@ in {
       paths = [cfg.package];
       nativeBuildInputs = [pkgs.makeWrapper];
       postBuild = ''
-        wrapProgram $out/bin/monstar --add-flags ${lib.escapeShellArg "--config ${configFile}"}
+        rm $out/bin/monstar
+        makeWrapper ${lib.getExe' cfg.package "monstar"} $out/bin/monstar --inherit-argv0 --add-flags ${lib.escapeShellArg "--config ${configFile}"}
         if [ -d ${cfg.package}/share/applications ]; then
           rm -rf $out/share/applications
           cp -rL ${cfg.package}/share/applications $out/share/applications

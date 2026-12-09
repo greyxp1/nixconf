@@ -37,7 +37,10 @@ in {
       name = "bottom-configured";
       paths = [cfg.package];
       nativeBuildInputs = [pkgs.makeWrapper];
-      postBuild = ''wrapProgram $out/bin/btm --add-flags ${lib.escapeShellArg "--config_location ${configFile}"}'';
+      postBuild = ''
+        rm $out/bin/btm
+        makeWrapper ${lib.getExe' cfg.package "btm"} $out/bin/btm --inherit-argv0 --add-flags ${lib.escapeShellArg "--config_location ${configFile}"}
+      '';
       meta = cfg.package.meta;
     };
     environment.systemPackages = [cfg.finalPackage];

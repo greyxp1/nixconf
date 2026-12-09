@@ -30,7 +30,8 @@ in {
       paths = [cfg.package];
       nativeBuildInputs = [pkgs.makeWrapper];
       postBuild = ''
-        wrapProgram $out/libexec/xdg-desktop-portal-termfilechooser --add-flags ${lib.escapeShellArg "--config ${configFile}"}
+        rm $out/libexec/xdg-desktop-portal-termfilechooser
+        makeWrapper ${cfg.package}/libexec/xdg-desktop-portal-termfilechooser $out/libexec/xdg-desktop-portal-termfilechooser --inherit-argv0 --add-flags ${lib.escapeShellArg "--config ${configFile}"}
         for directory in share/dbus-1 lib/systemd share/systemd; do
           if [ -d ${cfg.package}/$directory ]; then
             rm -rf $out/$directory

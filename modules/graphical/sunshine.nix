@@ -45,8 +45,11 @@
       ];
     buildInputs = lib.filter (input: !(builtins.elem input [pkgs.qt6.qtbase pkgs.qt6.qtsvg])) old.buildInputs;
     nativeBuildInputs = lib.filter (input: input != pkgs.qt6.wrapQtAppsHook) old.nativeBuildInputs;
+    # Keep the real binary named sunshine so its process name stays sunshine.
     postFixup = lib.optionalString cfg.cudaSupport ''
-      wrapProgram $out/bin/sunshine \
+      mkdir -p $out/libexec
+      mv $out/bin/sunshine $out/libexec/sunshine
+      makeWrapper $out/libexec/sunshine $out/bin/sunshine --inherit-argv0 \
         --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [pkgs.vulkan-loader]}
     '';
   });

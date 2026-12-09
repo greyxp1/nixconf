@@ -28,7 +28,10 @@ in {
       name = "tlrc-configured";
       paths = [cfg.package];
       nativeBuildInputs = [pkgs.makeWrapper];
-      postBuild = ''wrapProgram $out/bin/tldr --add-flags ${lib.escapeShellArg "--config ${configFile}"}'';
+      postBuild = ''
+        rm $out/bin/tldr
+        makeWrapper ${lib.getExe' cfg.package "tldr"} $out/bin/tldr --inherit-argv0 --add-flags ${lib.escapeShellArg "--config ${configFile}"}
+      '';
       meta = cfg.package.meta;
     };
     environment.systemPackages = [cfg.finalPackage];

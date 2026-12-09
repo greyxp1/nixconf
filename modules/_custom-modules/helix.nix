@@ -26,7 +26,9 @@
     nativeBuildInputs = [pkgs.makeWrapper];
     postBuild = ''
       for tool in $out/bin/*; do
-        wrapProgram "$tool" --run ${lib.escapeShellArg restoreConfigHome}
+        target=$(readlink "$tool")
+        rm "$tool"
+        makeWrapper "$target" "$tool" --inherit-argv0 --run ${lib.escapeShellArg restoreConfigHome}
       done
     '';
   };
@@ -89,7 +91,8 @@ in {
       nativeBuildInputs = [pkgs.makeWrapper];
       preferLocalBuild = true;
       postBuild = ''
-        wrapProgram $out/bin/hx \
+        rm $out/bin/hx
+        makeWrapper ${lib.getExe' cfg.package "hx"} $out/bin/hx --inherit-argv0 \
           --run 'if [ "''${XDG_CONFIG_HOME+x}" ]; then export HELIX_ORIGINAL_XDG_CONFIG_HOME="$XDG_CONFIG_HOME"; else unset HELIX_ORIGINAL_XDG_CONFIG_HOME; fi' \
           --set XDG_CONFIG_HOME ${configDir} \
           --set HELIX_CONFIG_HOME_ACTIVE 1 \
