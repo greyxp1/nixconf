@@ -179,7 +179,8 @@ in {
       - Load paginated lists on scroll. Use one name per UI feature or provider, skip redundant labels and stats, and never use the middle dot "·".
 
       ## Agents
-      - Enter the project's Nix environment before project commands when available. Offload very heavy builds and compilations to `server` via `tailscale ssh grey@server`.
+      - Enter the project's Nix environment before project commands when available. Offload very heavy builds and compilations to `server` via `tailscale ssh grey@server`. Remote shells over `tailscale ssh` are fish, so wrap POSIX commands in `bash -c '...'`.
+      - Run missing one-off tools with `nix shell nixpkgs#<pkg> -c <cmd>` rather than `,`, which needs a tty.
       - Agent model aliases: `codex` = `${agentModels.codex}` at ${reasoningEffort.codex} effort, `claude` = `${agentModels.claude}` at ${reasoningEffort.claude} effort and `neon` = `${agentModels.neon}` at ${reasoningEffort.neon} effort. Resolve them through the harness and pass the effort explicitly unless I request another model or level. Other subagent models are fine when the task calls for them.
       - Give subagents a fresh context and a self-contained brief with paths, commit ranges and verification results instead of forking the conversation. Subagents return one final report without progress messages, reuse reported build and test results unless they change code, and spawn agents only when the brief says to.
       - Read targeted line ranges rather than whole large files or full diffs, and do not reread unchanged content already in context.
@@ -267,7 +268,7 @@ in {
         ---
         Install release builds, since debug builds feel laggy. Build in the project's Nix environment, or a temporary `nix-shell` with a JDK and an `androidenv` SDK whose `GRADLE_OPTS` points `aapt2FromMavenOverride` at the SDK's aapt2. Stop Gradle and Kotlin daemons afterwards, without letting `pkill -f` match its own command.
 
-        My Pixel is on this host's `adb` or, when I'm at school, on Alma through `tailscale ssh grey@alma` with commands wrapped in `bash -c` for its fish shell. Copy the APK to a temporary file there before `adb install`, because `adb shell` consumes stdin. Installing and driving the app under development is authorized, but check `topResumedActivity` on its own before each install or input. When another app is in front, ask through the question UI with a "Continue" choice before taking over the phone.
+        My Pixel is on this host's `adb` or, when I'm at school, on Alma through `tailscale ssh grey@alma`. Copy the APK to a temporary file there before `adb install`, because `adb shell` consumes stdin. Installing and driving the app under development is authorized, but check `topResumedActivity` on its own before each install or input. When another app is in front, ask through the question UI with a "Continue" choice before taking over the phone.
 
         T3 device tools cover emulators, so drive the phone with `adb shell input`. Check results with `screencap` scaled down or cropped, `screenrecord` for animations and `uiautomator dump` for coordinates.
       '';

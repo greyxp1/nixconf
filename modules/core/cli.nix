@@ -21,7 +21,7 @@
     }
   ];
 
-  environment.systemPackages = with pkgs; [curl wget fzf fd ripgrep microfetch nixpkgs-track];
+  environment.systemPackages = with pkgs; [curl wget fzf fd ripgrep jq file unzip sqlite microfetch nixpkgs-track];
 
   programs = {
     tack = {
