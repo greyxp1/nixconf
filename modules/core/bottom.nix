@@ -14,6 +14,7 @@
         default_sort = "Mem%";
         default_memory_value = true;
         default_grouped = true;
+        hide_k_threads = true;
         regex = true;
       };
       disk.mount_filter = {
