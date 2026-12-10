@@ -3,8 +3,9 @@
   utils,
   ...
 }: let
+  # Tailscale's built-in SFTP subsystem cannot rename onto an existing empty directory, which breaks Yazi's trash and extract.
   serverSftp = pkgs.writeShellScript "server-sftp" ''
-    exec ${pkgs.tailscale}/bin/tailscale ssh grey@server -oBatchMode=yes -oConnectTimeout=10 -oServerAliveInterval=15 -oServerAliveCountMax=3 -s sftp
+    exec ${pkgs.tailscale}/bin/tailscale ssh grey@server -oBatchMode=yes -oConnectTimeout=10 -oServerAliveInterval=15 -oServerAliveCountMax=3 /run/current-system/sw/libexec/sftp-server
   '';
 in {
   environment.systemPackages = [pkgs.sshfs];

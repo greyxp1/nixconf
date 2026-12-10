@@ -2,6 +2,8 @@
   boot.initrd.availableKernelModules = ["ahci" "xhci_pci" "usb_storage" "sd_mod"];
   users.users.grey.homeMode = "0710";
   systemd.tmpfiles.rules = ["a+ /home/grey - - - - u:jellyfin:--x,m::--x"];
+  # Exposes OpenSSH's sftp-server at a stable path for the desktop's sshfs mount.
+  environment.pathsToLink = ["/libexec"];
 
   hardware = {
     cpu.intel.updateMicrocode = true;
