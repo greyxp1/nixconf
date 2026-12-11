@@ -91,7 +91,10 @@
           {
             matches = [
               {"app-id" = "^chrome-nngceckbapebfimnlniiiahkandclblb-Default$";}
-              {"app-id" = "^helium$"; title = "^(Bitwarden|Log in with passkey\\?|Extension: \\(Bitwarden.*)$";}
+              {
+                "app-id" = "^helium$";
+                title = "^(Bitwarden|Log in with passkey\\?|Extension: \\(Bitwarden.*)$";
+              }
             ];
             open-floating = true;
             block-out-from = "screencast";
@@ -209,7 +212,6 @@
           fill-empty-space = {};
           maximize-single-window-to-edges = {};
           insert-hint.off = {};
-          fullscreen-backdrop-color = "transparent";
           focus-ring.active-color = "#cba6f7";
         };
 
