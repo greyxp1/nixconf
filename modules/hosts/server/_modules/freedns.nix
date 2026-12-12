@@ -8,6 +8,8 @@
     username = "greyxp1";
     domains = ["greyxp1.root.sx"];
     usev6 = "";
+    # ddclient trusts its cache, so an update that reached FreeDNS but lost its reply is never repeated without this.
+    extraConfig = "max-interval=10m";
     passwordFile = config.security.nix-secrets.secrets."server/freedns-password".path;
   };
 
