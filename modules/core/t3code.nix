@@ -6,23 +6,25 @@
   ...
 }: let
   agentModels = {
-    codex = "gpt-6.1-sol";
+    codex = "gpt-6.3-astra";
     claude = "claude-opus-5-5";
     neon = "gemini-4-neon";
   };
   reasoningEffort = {
-    codex = "medium";
+    codex = "low";
     claude = "high";
     neon = "medium";
   };
   hub = config.services.cliproxyapi;
   clientKey = config.security.nix-secrets.secrets."cliproxyapi/client-key".path;
+  managementKey = config.security.nix-secrets.secrets."server/cliproxyapi-management-key".path;
   antigravityModel = "gemini-4-neon-xhigh";
+  publicOrigin = "https://greyxp1.root.sx";
   # The proxy host uses loopback even when the public route is unavailable.
   proxyEndpoint =
     if hub.enable
     then "http://${hub.settings.server.host}:${toString hub.settings.server.port}"
-    else "https://greyxp1.root.sx";
+    else publicOrigin;
   graphical = config.services.graphical-desktop.enable;
 in {
   imports = [
@@ -35,12 +37,15 @@ in {
     # Drop with alma: its extra recipient, then re-encrypt the key for grey alone.
     recipients = builtins.attrValues (import ../../.secrets/cliproxyapi/recipients.nix);
   };
+  security.nix-secrets.secrets."server/cliproxyapi-management-key".owner = "grey";
   programs.t3code = {
     enable = true;
     package = inputs.t3code.packages.${pkgs.stdenv.hostPlatform.system}.nightly;
     server = {
       enable = true;
       connect.enable = true;
+      # Gives T3 Connect a direct route to pair, so clients keep working during Connect outages.
+      tailscaleServe.enable = true;
     };
     # T3 grants these tools per project rather than per agent, so disable them here and use Codex's own computer-use tools instead.
     settings.enableAgentBrowserAccess = false;
@@ -242,7 +247,7 @@ in {
       nixconf = ''
         ---
         name: nixconf
-        description: "Use when editing /home/grey/Projects/nixconf, updating its .tack/pins.toml pins, or inspecting, building, activating or deploying hosts such as desktop, server or alma."
+        description: "Use when editing /home/grey/Projects/nixconf, updating its .tack/pins.toml pins, or inspecting, building, activating, deploying or restarting hosts such as desktop, server or alma."
         ---
         ## Hosts
         - Identify the actual host with `hostnamectl` and `/etc/os-release` before inspecting or changing its configuration.
@@ -252,6 +257,8 @@ in {
         - After activation, check affected services and authenticated client requests. On regression, restore and verify the captured working deployment before another fix. Protect the proxy carrying this session with independent recovery access and automatic rollback unless client checks pass.
         - Evaluate affected hosts and inspect the build plan, then perform small routine rebuilds and activation. Leave large source compilations and broad program updates to me unless explicitly requested.
         - Reach hosts with `tailscale ssh grey@<host>`, not plain SSH.
+        - Never restart `server` unless I explicitly ask, since CLIProxyAPI, the website and T3 Code run on it.
+        - Finish a host restart end to end by waking it if needed, logging in and verifying the session is running. Wake the desktop from `server` with `nix shell nixpkgs#wakeonlan -c wakeonlan -i 192.168.1.255 08:BF:B8:86:F7:79` and wait for it on Tailscale. greetd logs it straight into niri locked by swaylock, so verify a `seat0` greetd session in `loginctl` with niri and swaylock running and leave unlocking to me. Wake the server from the desktop the same way with MAC `A8:5E:45:69:65:68`. The server is headless, so verify its services and a CLIProxyAPI client request instead.
 
         ## nixconf
         - Use stock upstream applications and supported integrations. Do not introduce locally maintained application patches or forks unless I explicitly request them.
@@ -368,6 +375,19 @@ in {
         Record durable preferences rather than one-off details. Identify the cause and narrowest prevention. Prefer structural fixes, settings or existing checks over instructions. When a rule already covers the case, it failed to be followed, so make that rule clearer or shorter instead of restating it elsewhere. Write general rules rather than tool- or incident-specific ones, and keep the always-loaded instructions from growing by tightening or removing nearby text. Do not expand the task without authorization.
 
         Update shared instructions, provider-specific instructions or inline skills, keeping general preferences in Global, provider-only rules in that provider's instructions, project invariants in Projects, nixconf and host rules in the `nixconf` skill and situational guidance in skills. Follow configuration validation and commit rules.
+      '';
+      # The pool serves its thread API only through the public origin, which every host reaches, including the proxy
+      # host. Only hosts that decrypt my secrets hold the management key it requires.
+      thread-history = lib.mkIf config.security.nix-secrets.enable ''
+        ---
+        name: thread-history
+        description: "Use when I ask about earlier threads or past work whose thread isn't reachable, such as one from a host that is offline."
+        ---
+        CLIProxyAPI logs the requests sent through it, so the threads of every pool member, mine included, can be searched and read from any host. The log only covers requests since prompt logging began on 2026-12-12. Authenticate with the pool's management key from `${managementKey}` as shown below and never print it.
+
+        Search with `curl -sG ${publicOrigin}/proxy/api/threads -H "Authorization: Bearer $(cat ${managementKey})" --data-urlencode 'q=words "exact phrase"'`. A match contains every word and quoted phrase, and words also match their other English forms. Results come best match first as top-level threads with subagents, searches and earlier sessions grouped under them. Each has an `id`, the member it belongs to, title, app, model, project, last update and snippet, plus `match` when one of its child threads matched. My threads are under the member `Grey`. Pass a non-empty `next` back as `cursor` for more results.
+
+        Read a thread as Markdown with `curl -sG ${publicOrigin}/proxy/api/thread -H "Authorization: Bearer $(cat ${managementKey})" --data-urlencode id=ID`. It shows what the member and the assistant wrote, one line per group of steps between them and its child threads by ID and title. When it ends with a cursor, pass it as `cursor` to read on. A missing or wrong key answers 404 like an unknown path, and repeated wrong keys ban the host's address for 30 minutes.
       '';
     };
   };

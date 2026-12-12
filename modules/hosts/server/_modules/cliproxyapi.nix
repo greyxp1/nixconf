@@ -37,8 +37,13 @@
           request-retry = 3;
           max-retry-interval = 30;
         };
-        # Upstream overloads hit every account, so cooling one down only turns them into long 429s.
+        # Codex answers about half of one account's requests with a brief overload, and the next
+        # request usually succeeds, so a cooldown would idle the account for minutes.
         cooldown.transient-error-cooldown-seconds = -1;
+      };
+      codex = {
+        stream-bootstrap-buffering = true;
+        stream-bootstrap-timeout = "20s";
       };
       oauth.auth-dir = "/var/lib/cliproxyapi/auth";
       oauth.model-alias.antigravity = [
