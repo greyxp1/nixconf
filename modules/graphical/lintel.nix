@@ -159,7 +159,7 @@ in {
       description = "Lock the Wayland session";
       before = ["lock.target" "sleep.target"];
       partOf = ["graphical-session.target" "lock.target"];
-      wantedBy = ["lock.target" "sleep.target"];
+      wantedBy = ["graphical-session.target" "lock.target" "sleep.target"];
       onSuccess = ["unlock.target"];
       requisite = ["graphical-session.target"];
       after = ["graphical-session.target"];
