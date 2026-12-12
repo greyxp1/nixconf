@@ -66,5 +66,4 @@
     helium.flags = ["--disable-gpu"];
   };
   services.lintel.recording.replay.enable = lib.mkForce false;
-  systemd.user.services.swaylock.wantedBy = ["graphical-session.target"];
 }

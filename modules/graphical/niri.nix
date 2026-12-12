@@ -14,7 +14,14 @@
     greetd = {
       enable = true;
       useTextGreeter = true;
-      settings.default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --asterisks --window-padding 2 --remember --theme 'border=magenta;text=white;prompt=magenta;input=white;action=gray;button=magenta;container=black' --cmd niri-session";
+      # Boot straight into niri, which swaylock locks immediately, so unlocking only asks for the PIN.
+      settings = {
+        initial_session = {
+          command = "niri-session";
+          user = "grey";
+        };
+        default_session.command = "${pkgs.greetd}/bin/agreety --cmd niri-session";
+      };
     };
     niri-screenshare = {
       enable = true;
@@ -23,13 +30,6 @@
       dynamicCastAutoSelectMonitor = true;
     };
   };
-  preservation.preserveAt."/persistent".directories = [
-    {
-      directory = "/var/cache/tuigreet";
-      user = "greeter";
-      group = "greeter";
-    }
-  ];
   environment = {
     sessionVariables.ACCESSIBILITY_ENABLED = "1";
     pathsToLink = ["/share/applications"];
