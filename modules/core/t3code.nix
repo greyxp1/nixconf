@@ -450,7 +450,7 @@ in {
       nixconf = ''
         ---
         name: nixconf
-        description: "Use when editing /home/grey/Projects/nixconf, updating its .tack/pins.toml pins, or inspecting, building, activating or deploying hosts such as desktop, server or alma."
+        description: "Use when editing /home/grey/Projects/nixconf, updating its .tack/pins.toml pins, or inspecting, building, activating, deploying or restarting hosts such as desktop, server or alma."
         ---
         ## Hosts
         - Identify the actual host with `hostnamectl` and `/etc/os-release` before inspecting or changing its configuration.
@@ -460,6 +460,7 @@ in {
         - After activation, check affected services and authenticated client requests. On regression, restore and verify the captured working deployment before another fix. Protect the proxy carrying this session with independent recovery access and automatic rollback unless client checks pass.
         - Evaluate affected hosts and inspect the build plan, then perform small routine rebuilds and activation. Leave large source compilations and broad program updates to me unless explicitly requested.
         - Reach hosts with `tailscale ssh grey@<host>`, not plain SSH.
+        - Finish a host restart end to end by waking it if needed, logging in and verifying the graphical session is running.
 
         ## nixconf
         - Use stock upstream applications and supported integrations. Do not introduce locally maintained application patches or forks unless I explicitly request them.
