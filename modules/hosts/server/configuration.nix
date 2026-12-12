@@ -5,6 +5,9 @@
   # Exposes OpenSSH's sftp-server at a stable path for the desktop's sshfs mount.
   environment.pathsToLink = ["/libexec"];
 
+  # The hardware watchdog reboots the server if it freezes.
+  systemd.settings.Manager.RuntimeWatchdogSec = "30s";
+
   hardware = {
     cpu.intel.updateMicrocode = true;
     graphics.enable = true;
