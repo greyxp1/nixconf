@@ -295,9 +295,9 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "Relay",
-    "rev": "f2a8f690e3043013def635c4ce4f48a48f46941f",
-    "narHash": "sha256-cTi71KSniOQIvydynv7PWs4FJOksYy4UjLjZukUEhMA=",
-    "lastModified": 1796847740,
+    "rev": "4469960ff4432b9e5583444beba9a1a04757065d",
+    "narHash": "sha256-fsVmI5Ej7J0nhO8Av4QgXrHaREr3jBAxHcwAIAQRT5M=",
+    "lastModified": 1797057711,
     "public": true
   },
   "rustbg": {
