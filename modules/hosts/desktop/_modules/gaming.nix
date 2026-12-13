@@ -4,12 +4,12 @@
     extraCompatPackages = [pkgs.proton-ge-bin];
     package = pkgs.steam.override {
       #extraArgs = "-silent";
-      extraEnv = {
-        #STEAM_ENABLE_SHADER_CACHE_MANAGEMENT = "0";
-        PROTON_ENABLE_WAYLAND = "1";
-        DXVK_CONFIG = "dxvk.latencySleep = True; dxgi.maxFrameRate = 167; d3d9.maxFrameRate = 167";
-        VKD3D_FRAME_RATE = "167";
-      };
+      extraEnv =
+        {
+          #STEAM_ENABLE_SHADER_CACHE_MANAGEMENT = "0";
+          PROTON_ENABLE_WAYLAND = "1";
+        }
+        // import ./frame-limit.nix;
     };
   };
 

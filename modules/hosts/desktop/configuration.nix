@@ -1,6 +1,7 @@
 {
   config,
   importTree,
+  lib,
   ...
 }: let
   secrets = config.security.nix-secrets.secrets;
@@ -19,6 +20,8 @@ in {
       systemd.network.wait-online.enable = false;
       availableKernelModules = ["nvme"];
     };
+    # The firmware adds its own entry for the removable path, so installer entries would only duplicate it.
+    loader.efi.canTouchEfiVariables = lib.mkForce false;
   };
 
   services.lintel.recording = {
@@ -63,5 +66,6 @@ in {
     ./_modules/sober.nix
     ./_modules/nvidia.nix
     ./_modules/virt.nix
+    ./_modules/fortnite.nix
   ];
 }

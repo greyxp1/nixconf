@@ -67,7 +67,7 @@ url = "gh:catppuccin/nix"
 url = "gh:greyxp1/hydro"
 type = "fetch"
 [inputs.cliproxyapi]
-url = "gh:greyxp1/CLIProxyAPI/881f656b107632962d34a30be9aa69777a8f75ae"
+url = "gh:greyxp1/CLIProxyAPI"
 [inputs.rustbg]
 url = "gh:greyxp1/rustbg"
 [inputs.quire]
@@ -90,3 +90,17 @@ url = "gh:greyxp1/browse-flake"
 url = "gh:greyxp1/lintel"
 type = "fetch"
 
+[inputs.chaotic]
+url = "gh:chaotic-cx/nyx/nyxpkgs-unstable"
+# Uses its own nixpkgs to match the kernel, systemd and NVIDIA builds on its cache.
+exclude_follow = ["nixpkgs"]
+
+[inputs.easyanticheat-eos]
+url = "https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup"
+type = "fixed"
+
+[inputs.eac-runtime]
+url = "https://github.com/lutris/buildbot/releases/download/2022.06.23/{tag}"
+type = "fixed"
+tag = "eac_runtime-{version}.tar.xz"
+tags_from = "https://lutris.net/api/runtimes"
