@@ -13,14 +13,11 @@
     vellum.enable = true;
     greetd = {
       enable = true;
-      useTextGreeter = true;
-      # Boot straight into niri, which swaylock locks immediately, so unlocking only asks for the PIN.
-      settings = {
-        initial_session = {
-          command = "niri-session";
-          user = "grey";
-        };
-        default_session.command = "${pkgs.greetd}/bin/agreety --cmd niri-session";
+      # Log straight into niri at boot and after logout, when greetd exits and systemd restarts it.
+      # swaylock locks every session immediately, so unlocking only asks for the PIN.
+      settings.default_session = {
+        command = "niri-session";
+        user = "grey";
       };
     };
     niri-screenshare = {

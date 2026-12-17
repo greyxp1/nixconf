@@ -1,7 +1,6 @@
 {
   config,
   inputs,
-  lib,
   pkgs,
   ...
 }: let
@@ -12,9 +11,7 @@
   };
 in {
   imports = [inputs.iets.nixosModules.default];
-
   iets.classic.enable = true;
-
   nixpkgs.config.allowUnfree = true;
   documentation.nixos.enable = false;
   hardware.block.defaultScheduler = "mq-deadline";
@@ -35,9 +32,7 @@ in {
   nix = {
     daemonCPUSchedPolicy = "idle";
     daemonIOSchedClass = "idle";
-    extraOptions = ''
-      !include ${config.security.nix-secrets.templates."nix-access-tokens".path}
-    '';
+    extraOptions = ''!include ${config.security.nix-secrets.templates."nix-access-tokens".path}'';
     settings =
       (import ./_cache.nix)
       // {
@@ -52,9 +47,7 @@ in {
   };
 
   systemd = {
-    user.tmpfiles.rules = [
-      "e %C/iets/roots - - - 1d"
-    ];
+    user.tmpfiles.rules = ["e %C/iets/roots - - - 1d"];
 
     services = {
       systemd-udevd.postStart = "${pkgs.systemd}/bin/udevadm trigger --subsystem-match=block --action=change";

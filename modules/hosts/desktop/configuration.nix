@@ -2,6 +2,7 @@
   config,
   importTree,
   lib,
+  pkgs,
   ...
 }: let
   secrets = config.security.nix-secrets.secrets;
@@ -22,6 +23,29 @@ in {
     };
     # The firmware adds its own entry for the removable path, so installer entries would only duplicate it.
     loader.efi.canTouchEfiVariables = lib.mkForce false;
+
+    kernel.sysctl = {
+      # 252 = loglevel (4) + state/backtrace dumps (8) + sync (16) + remount-ro (32) + signal (64) + reboot (128).
+      "kernel.sysrq" = 252;
+      "kernel.softlockup_panic" = 1;
+      "kernel.hardlockup_panic" = 1;
+      "kernel.panic" = 10;
+      # Raise console loglevel to 4 so KERN_ERR messages (e.g. NVIDIA Xid) reach netconsole.
+      "kernel.printk" = "4 4 1 4";
+    };
+  };
+
+  systemd.services.netconsole = {
+    description = "Stream kernel logs to server over netconsole";
+    after = ["network-online.target"];
+    wants = ["network-online.target"];
+    wantedBy = ["multi-user.target"];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${pkgs.kmod}/bin/modprobe netconsole netconsole=6665@/enp6s0,6666@192.168.1.2/a8:5e:45:69:65:68";
+      ExecStop = "${pkgs.kmod}/bin/modprobe -r netconsole";
+    };
   };
 
   services.lintel.recording = {
