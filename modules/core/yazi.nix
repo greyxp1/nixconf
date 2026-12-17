@@ -48,7 +48,7 @@ in {
       opener = {
         browser = [
           {
-            run = "helium %s";
+            run = "ardia %s";
             orphan = true;
           }
         ];

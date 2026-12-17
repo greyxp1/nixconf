@@ -176,7 +176,7 @@ in {
     };
 
     lintel = {
-      environment.LINTEL_LOGIN_BROWSER = lib.getExe config.programs.helium.package;
+      environment.LINTEL_LOGIN_BROWSER = lib.getExe config.programs.ardia.finalPackage;
       environment.TERMINAL = config.environment.sessionVariables.TERMINAL;
       environment.LINTEL_OPACITY = toString config.programs.monstar.settings.background-opacity;
       serviceConfig.Slice = "lintel.slice";

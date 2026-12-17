@@ -1,23 +1,49 @@
 {
   inputs,
   config,
+  pkgs,
   ...
 }: {
-  imports = [inputs.helium.nixosModules.helium ./nixcord.nix];
-  programs.browse = {
+  imports = [inputs.ardia.nixosModules.ardia ./nixcord.nix];
+  programs.ardia = {
     enable = true;
-    settings = {
-      window = "current";
-      humanInput = true;
-    };
-  };
-  programs.helium = {
-    enable = true;
+    package = inputs.ardia.packages.${pkgs.stdenv.hostPlatform.system}.nightly;
     defaultBrowser = true;
     flags = [
       "--enable-features=HeliumMiddleClickAutoscroll,ParallelDownloading"
       "--disable-features=MiddleClickPasteEnabled"
     ];
+
+    config = {
+      settings = {
+        sidebarSide = "right";
+        sidebarWidth = 190;
+        addressBar = "sidebar";
+        commandBarPlacement = "centred";
+        newTabOpens = "commandBar";
+        windowButtons = "hidden";
+        borderlessMode = true;
+        pageFrame = 1;
+        showSidebarButton = false;
+        showClearButton = false;
+        hideToolbarWhileScrolling = true;
+        extendWebsiteColor = false;
+        adaptiveDarkMode = true;
+        elementOutlines = false;
+        showTabHoverMenu = false;
+        showFullUrlInTabHoverMenu = true;
+        suggestCleanUp = false;
+        slidingTabHighlight = true;
+        balancedTopApps = true;
+        fadeUnloadedTabs = true;
+        undoReopensClosedTab = true;
+        shareTabsAcrossWindows = true;
+        openLinksInLittleArdia = false;
+        memorySaverMode = "maximum";
+        sleepUnusedTabsAfter = "1h";
+        unloadProfilesAfter = "5m";
+      };
+    };
 
     extraPolicies = {
       "3rdparty".extensions.nngceckbapebfimnlniiiahkandclblb.environment.base = "https://greyxp1.root.sx/vault";
@@ -33,37 +59,14 @@
       DefaultSearchProviderSuggestURL = "https://www.google.com/complete/search?output=chrome&q={searchTerms}";
     };
 
-    preferences = {
-      helium.browser = {
-        show_back_button = false;
-        show_reload_button = false;
-        vertical_right_aligned = true;
-        #centered_location_bar = true;
-      };
-
-      browser = {
-        show_forward_button = false;
-        custom_chrome_frame = false;
-      };
-    };
-
     extensions = {
-      browse = {
-        id = "mfnicocicmmlkpjnaffgihfjhdgjkdjg";
-        pin = true;
-      };
       equicord.path = config.programs.nixcord.browser.finalPackage;
       sponsorBlock.id = "mnjggcdmjocbbbhaepdhchncahnbgone";
       deArrow.id = "enamippconapkdmgfgjchkhakpfinmaj";
       controlPanelForYoutube.id = "lodcanccmfbpjjpnngindkkmiehimile";
       controlPanelForTwitter.id = "kpmjjdhbcfebfjgdnpjagcndoelnidfj";
       alternatePlayer.id = "aojjiodaaogdbbcnbpjnojilccopgcbk;https://edge.microsoft.com/extensionwebstorebase/v1/crx";
-
-      ublock = {
-        id = "blockjmkbacgjkknlgpkjjiijinjdanf";
-        install = false;
-        pin = true;
-      };
+      awesomeScreenRecorder.id = "nlipoenfbbikpbjkfpfillcgkoblgpmj";
 
       bitwarden = {
         id = "nngceckbapebfimnlniiiahkandclblb";

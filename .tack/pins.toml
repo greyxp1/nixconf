@@ -10,8 +10,8 @@ url = "gh:nixos/nixpkgs/nixos-unstable"
 url = "gh:nix-community/preservation"
 [inputs.disko]
 url = "gh:nix-community/disko"
-[inputs.helium]
-url = "gh:greyxp1/helium-flake"
+[inputs.ardia]
+url = "gh:greyxp1/ardia-flake"
 [inputs.nixcord]
 url = "gh:4evy/nixcord"
 [inputs.mpv-splice]
@@ -71,9 +71,6 @@ exclude_follow = ["nixpkgs"]
 url = "gh:greyxp1/t3-flake"
 # Uses its own nixpkgs to match the packages built by CI.
 exclude_follow = ["nixpkgs"]
-
-[inputs.browse]
-url = "gh:greyxp1/browse-flake"
 
 [inputs.lintel]
 url = "gh:greyxp1/lintel"

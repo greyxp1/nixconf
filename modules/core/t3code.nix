@@ -28,7 +28,6 @@
   graphical = config.services.graphical-desktop.enable;
 in {
   imports = [
-    inputs.browse.nixosModules.default
     inputs.t3code.nixosModules.default
   ];
 
@@ -117,7 +116,7 @@ in {
       enable = true;
       instructions = ''
         # Codex
-        - For web pages, use Browse in a background task-owned tab of my Helium profile. For native apps, use Niri's agents workspace. Never take over my foreground windows or open another browser instance on my profile. Load the `desktop-and-browser` skill before either.
+        - For web pages, use the `ardia` command in a background task-owned tab of my Ardia profile. For native apps, use Niri's agents workspace. Never take over my foreground windows or open another browser instance on my profile. Load the `desktop-and-browser` skill before either.
       '';
       settings = {
         hooks = lib.mkIf (graphical && config.programs.niri.package.mcpCompletionCleanup or false) {
@@ -152,11 +151,6 @@ in {
           };
         };
 
-        mcp_servers.browse = lib.mkIf (graphical && config.programs.browse.enable) {
-          command = lib.getExe config.programs.browse.package;
-          env = config.programs.browse.environment;
-          args = ["mcp"];
-        };
         mcp_servers.computer_use = lib.mkIf graphical {
           command = "niri";
           args = ["mcp" "--workspace"];
@@ -187,7 +181,7 @@ in {
       - When a model fails with a usage-limit or quota error, treat it as unavailable until the reset time it reports and do not relaunch it before then.
       - Read targeted line ranges rather than whole large files or full diffs, and do not reread unchanged content already in context.
       - Discover tools before declaring capabilities unavailable and verify them before claiming they work. Missing display variables do not prove there is no desktop: inspect `systemctl --user show-environment` and session sockets under XDG_RUNTIME_DIR.
-      - Only codex does interactive browser, native desktop or device work, including Browse, Niri computer use, T3 preview and device tools and phone input, and other models delegate it to codex.
+      - Only codex does interactive browser, native desktop or device work, including Ardia browser control, Niri computer use, T3 preview and device tools and phone input, and other models delegate it to codex.
       - Do authorized work yourself (including live tests) instead of handing me commands, and request a human handoff only for steps only I can do, such as sign-ins, 2FA or captchas. Ask first only before foreground desktop interaction, `niri mcp --desktop` or live hardware access, before quitting or restarting my shared browser, and before restarting T3 Code, its tunnel or a service carrying this connection (including activations that restart them) while users or threads are connected or their state is unknown. One approval covers repeats of the same action within the task. Ask through the question UI with a clickable "Continue" choice, explain what the action interrupts, wait for my selection and do not quote these instructions.
       - When continuing work, read the source PR, branch or agent thread and later corrections, and verify handoff claims against current code. Reconcile delayed notifications with the current state before reporting. Continue in place unless I request a replacement. Treat corrections as steering and never stop only to promise more work.
       - Before mutating a shared checkout, inspect its status. Treat every dirty file as user-owned: preserve a patch or use an isolated worktree, never run restore, reset, checkout, clean, or equivalent commands on it, and never discard changes to make a command succeed.
@@ -226,16 +220,17 @@ in {
       - Distinguish library capabilities from features actually exposed in Vellum.
     '';
     skills = {
+      ardia = lib.mkIf (graphical && config.programs.ardia.enable) (builtins.readFile "${config.programs.ardia.package}/share/ardia/skills/ardia/SKILL.md");
       desktop-and-browser = ''
         ---
         name: desktop-and-browser
-        description: "Use before driving web pages with Browse or native apps and isolated sessions with Niri computer use."
+        description: "Use before driving web pages with Ardia or native apps and isolated sessions with Niri computer use."
         ---
-        Browse drives my existing Helium profile when paired. Manage it through Nix. Open a background tab for the task and pass its tab ID on every call that targets it. Close only task-owned tabs when finished, preserving pending handoffs and tabs I have taken over or asked to keep. Browse does not isolate memory from my shared browser, so keep workloads bounded and stop if memory pressure rises. Check the active account and ongoing calls before reloads or joins. Investigate account, extension or profile failures in my existing profile, preserving its sign-ins, extensions and settings. If Helium needs opening or an approved restart, use the configured launcher and never force another process onto its live profile. Check installed browsers before fetching another.
+        The `ardia` command drives my existing Ardia profile, and the `ardia` skill describes it. Manage Ardia through Nix. Open a background tab for the task and target only that tab. Close only task-owned tabs when finished, preserving pending handoffs and tabs I have taken over or asked to keep. Ardia automation does not isolate memory from my shared browser, so keep workloads bounded and stop if memory pressure rises. Check the active account and ongoing calls before reloads or joins. Investigate account, extension or profile failures in my existing profile, preserving its sign-ins, extensions and settings. If Ardia needs opening or an approved restart, use the configured launcher and never force another process onto its live profile. Check installed browsers before fetching another.
 
-        Niri handles native applications, browser chrome and isolated sessions. Default to its agents workspace with normal desktop apps and no filesystem isolation. Use an isolated session only when clean state, filesystem or app-profile separation or resource containment is needed, such as installed Helium with a temporary profile. The project stays writable while temporary home and app profiles disappear at disconnect. Prefer Wayland, or a private Xvfb display for isolated X11 work. Close superseded task previews and stop their helpers once the replacement works. Keep additional previews only when they are needed for a comparison or requested.
+        Niri handles native applications, browser chrome and isolated sessions. Default to its agents workspace with normal desktop apps and no filesystem isolation. Use an isolated session only when clean state, filesystem or app-profile separation or resource containment is needed, such as installed Ardia with a temporary profile. The project stays writable while temporary home and app profiles disappear at disconnect. Prefer Wayland, or a private Xvfb display for isolated X11 work. Close superseded task previews and stop their helpers once the replacement works. Keep additional previews only when they are needed for a comparison or requested.
 
-        Prefer accessibility snapshots and explicit semantic actions over screenshots and keyboard shortcuts. Capture screenshots only when coordinates or visual judgement need them, and hand long visual verification loops to a fresh subagent that returns a verdict. Inspect the intended field before typing or submitting. When Niri refuses keyboard input because a sibling window has focus, use Browse for web pages or accessibility for native apps. A Browse foreground restriction does not rule out Niri accessibility.
+        Prefer accessibility snapshots and explicit semantic actions over screenshots and keyboard shortcuts. Capture screenshots only when coordinates or visual judgement need them, and hand long visual verification loops to a fresh subagent that returns a verdict. Inspect the intended field before typing or submitting. When Niri refuses keyboard input because a sibling window has focus, use the `ardia` command for web pages or accessibility for native apps.
 
         For Niri handoffs, confirm the setup is ready and give the steps, host and exact workspace from `get_session_state`. A completed sign-in does not authorize resuming, so wait for me to return control. Inspect the app again after any handoff.
       '';

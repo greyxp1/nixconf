@@ -1,6 +1,6 @@
 {
   "$declared": {
-    "browse": "github:greyxp1/browse-flake",
+    "ardia": "github:greyxp1/ardia-flake",
     "catppuccin": "github:catppuccin/nix",
     "chaotic": "github:chaotic-cx/nyx/nyxpkgs-unstable",
     "cliproxyapi": "github:greyxp1/CLIProxyAPI",
@@ -9,7 +9,6 @@
     "disko": "github:nix-community/disko",
     "eac-runtime": "https://github.com/lutris/buildbot/releases/download/2022.06.23/{tag}",
     "easyanticheat-eos": "https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup",
-    "helium": "github:greyxp1/helium-flake",
     "hydro": "github:greyxp1/hydro",
     "iets": "github:numtide/iets",
     "lintel": "github:greyxp1/lintel",
@@ -34,13 +33,13 @@
     "tack": "github:manic-systems/tack",
     "vellum": "github:greyxp1/vellum/master"
   },
-  "browse": {
+  "ardia": {
     "type": "github",
     "owner": "greyxp1",
-    "repo": "browse-flake",
-    "rev": "53d40bbca5c9bfe6fa9065da43a38cd4e376ddfb",
-    "narHash": "sha256-99OtL7I/zCB3n+0oKnhNO8n57W1vuEKVupzqo2Lnbd0=",
-    "lastModified": 1797027268,
+    "repo": "ardia-flake",
+    "rev": "9121f5253f73e2fec560432101f0cabb86186499",
+    "narHash": "sha256-ye9bl/OLrmphMtM6aOpq3E9QAQEk0JFKb9gZfq0aCQI=",
+    "lastModified": 1797533739,
     "public": true
   },
   "catppuccin": {
@@ -130,15 +129,6 @@
     "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
     "lastModified": 1796169493
   },
-  "helium": {
-    "type": "github",
-    "owner": "greyxp1",
-    "repo": "helium-flake",
-    "rev": "9b15503c7876710c50fa97ed0631bd56c7375ff5",
-    "narHash": "sha256-92YmTOatULiUpr6d9NODl8015D0gDfvC/+A90I8qR1w=",
-    "lastModified": 1797048329,
-    "public": true
-  },
   "hydro": {
     "type": "github",
     "owner": "greyxp1",
@@ -165,12 +155,12 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "lintel",
-    "rev": "bd0c4c55e71881bebbadf40508b11fbe5d84f4a1",
-    "narHash": "sha256-TTgOUCa9oLBUMyR5RnoXombd8l/dY/Ai8zr7hxHjK8o=",
-    "lastModified": 1797223278,
+    "rev": "0ea510989e8d46b69b9466d2c3ecccbac6d63780",
+    "narHash": "sha256-NrshpFn9Rp3Q1N7Q41ht/y5coKRONCkPmYH8aMD5S8Q=",
+    "lastModified": 1797542290,
     "archive": {
-      "hash": "sha256-nEYd3VOIAEJ2nGoWmg43knHexvOzBa1WZPfptjMlqG0=",
-      "outHash": "sha256-OIRwBw5jIfXzbRNkXLnZaBM5/JPqUWQJnLUmYY1q1Eg="
+      "hash": "sha256-IUnUxvj/gEeqeEQ/zsNXsIcrryf7zTdHp6hYhoakCX0=",
+      "outHash": "sha256-IbKBUc/rGsIQG3Ix7tBjPXLuHzE57xS9koTidDa/0i4="
     },
     "public": true
   },

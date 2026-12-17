@@ -85,14 +85,14 @@
             };
           }
           {
-            matches = [{"app-id" = "^helium$";}];
+            matches = [{"app-id" = "^ardia$";}];
             open-on-workspace = "browser";
           }
           {
             matches = [
               {"app-id" = "^chrome-nngceckbapebfimnlniiiahkandclblb-Default$";}
               {
-                "app-id" = "^helium$";
+                "app-id" = "^ardia$";
                 title = "^(Bitwarden|Log in with passkey\\?|Extension: \\(Bitwarden.*)$";
               }
             ];
@@ -142,7 +142,7 @@
           "Mod+Return" = {action = {spawn = ["monstar"];};};
           "Mod+Escape" = {action = {spawn = ["monstar" "-e" "btm"];};};
           "Mod+E" = {action = {spawn = ["monstar" "-e" "fish" "-C" "y"];};};
-          "Mod+B" = {action = {spawn = "helium";};};
+          "Mod+B" = {action = {spawn = "ardia";};};
 
           "Mod+Q" = {action = {close-window = {};};};
           "Mod+F" = {action = {maximize-window-to-edges = {};};};
