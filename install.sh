@@ -75,9 +75,9 @@ needs_age_key=$(nix eval "${NIX_OPTS[@]}" --json \
     secrets != null && secrets.enable && secrets.activate.enable &&
     secrets.activate.method == "activationScripts"')
 if [[ $needs_age_key == true ]]; then
-  IFS= read -rsp "Age key (AGE-SECRET-KEY-...): " AGE_KEY < /dev/tty
+  IFS= read -rsp "Age key (AGE-SECRET-KEY-PQ-...): " AGE_KEY < /dev/tty
   echo
-  [[ $AGE_KEY =~ ^AGE-SECRET-KEY-1[0-9A-Z]+$ ]] || { echo "Not an age secret key" >&2; exit 1; }
+  [[ $AGE_KEY =~ ^AGE-SECRET-KEY-PQ-1[0-9A-Z]+$ ]] || { echo "Not an age secret key" >&2; exit 1; }
 fi
 
 if [[ -n $(target_mounts) ]]; then
