@@ -14,7 +14,6 @@
     "iets": "github:numtide/iets",
     "lintel": "github:greyxp1/lintel",
     "monstar": "github:rockorager/monstar",
-    "moonlight-embedded": "git+https://github.com/moonlight-stream/moonlight-embedded?ref=refs/pull/940/head",
     "mpv-auto-sub-sync": "github:greyxp1/mpv-auto-sub-sync",
     "mpv-splice": "github:greyxp1/mpv-splice",
     "ncr": "github:greyxp1/ncr",
@@ -31,8 +30,6 @@
     "quire": "github:greyxp1/quire",
     "relay": "github:greyxp1/Relay",
     "rustbg": "github:greyxp1/rustbg",
-    "sunshine": "git+https://github.com/LizardByte/Sunshine?rev=774be88e41b5ddfe6cea5baab4ad658e3cb4adde",
-    "system-manager": "github:numtide/system-manager",
     "t3code": "github:greyxp1/t3-flake",
     "tack": "github:manic-systems/tack",
     "vellum": "github:greyxp1/vellum/master"
@@ -186,15 +183,6 @@
     "lastModified": 1797171266,
     "public": true
   },
-  "moonlight-embedded": {
-    "type": "git",
-    "url": "https://github.com/moonlight-stream/moonlight-embedded",
-    "ref": "refs/pull/940/head",
-    "rev": "1f572a0699758da51e2833206e1ab54709cbfaed",
-    "narHash": "sha256-o6o44K3pAzsw7qOV2T6+FJ6Ekz8YZNzWOimYsfch0gM=",
-    "lastModified": 1791484767,
-    "submodules": true
-  },
   "mpv-auto-sub-sync": {
     "type": "github",
     "owner": "greyxp1",
@@ -333,24 +321,6 @@
     "rev": "571eba1fec8266ca5c010a1b7217c06467de47c5",
     "narHash": "sha256-fT0sNGucjsgtaYO6Oe+leKIsXjkb1uZZvK2uGT9Tj0k=",
     "lastModified": 1796315544,
-    "public": true
-  },
-  "sunshine": {
-    "type": "git",
-    "url": "https://github.com/LizardByte/Sunshine",
-    "ref": "refs/heads/master",
-    "rev": "774be88e41b5ddfe6cea5baab4ad658e3cb4adde",
-    "narHash": "sha256-/TWKpeYAgor7W4w4XpUfhYI+ca1kxTcm9OxNruoB4y8=",
-    "lastModified": 1793917769,
-    "submodules": true
-  },
-  "system-manager": {
-    "type": "github",
-    "owner": "numtide",
-    "repo": "system-manager",
-    "rev": "f4fcf9d73fb25bc0ac932c4132806dfcce9d5fe6",
-    "narHash": "sha256-Qj+O1zwZ9IPWdmKHy8pa7q0nFGcYjjgEiG120ZhaB9M=",
-    "lastModified": 1796690513,
     "public": true
   },
   "t3code": {

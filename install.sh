@@ -6,17 +6,15 @@ REPO="${NIXCONF_REPO:-https://github.com/greyxp1/nixconf.git}"
 HOST=${1:-}
 if [[ -z $HOST ]]; then
   PS3="Select a host: "
-  # Drop with laptop: its entry in both host lists.
-  select HOST in desktop generic laptop server; do
+  select HOST in desktop generic server; do
     [[ -n $HOST ]] && break
   done < /dev/tty
 fi
 case "$HOST" in
-  desktop|generic|laptop|server) ;;
+  desktop|generic|server) ;;
   *) echo "Unknown host: $HOST" >&2; exit 1 ;;
 esac
-# Drop with laptop: the BIOS exception.
-if [[ $HOST != laptop && ! -d /sys/firmware/efi/efivars ]]; then
+if [[ ! -d /sys/firmware/efi/efivars ]]; then
   echo "UEFI required for $HOST" >&2
   exit 1
 fi
@@ -70,26 +68,18 @@ NIX_OPTS=(
   --option extra-trusted-public-keys "$(jq -r '."trusted-public-keys" | join(" ")' <<< "$caches")"
 )
 
-requirements=$(nix eval "${NIX_OPTS[@]}" --json \
+needs_age_key=$(nix eval "${NIX_OPTS[@]}" --json \
   "$WORK_DIR#nixosConfigurations.$HOST.config" \
   --apply 'config:
-    let secrets = config.security.nix-secrets or null; in {
-      needsAgeKey = secrets != null && secrets.enable && secrets.activate.enable &&
-        secrets.activate.method == "activationScripts";
-      grubDevices = config.boot.loader.grub.devices;
-    }')
-needs_age_key=$(jq -r .needsAgeKey <<< "$requirements")
+    let secrets = config.security.nix-secrets or null; in
+    secrets != null && secrets.enable && secrets.activate.enable &&
+    secrets.activate.method == "activationScripts"')
 if [[ $needs_age_key == true ]]; then
   IFS= read -rsp "Age key (AGE-SECRET-KEY-...): " AGE_KEY < /dev/tty
   echo
   [[ $AGE_KEY =~ ^AGE-SECRET-KEY-1[0-9A-Z]+$ ]] || { echo "Not an age secret key" >&2; exit 1; }
 fi
 
-# Drop with laptop: its GRUB disk check.
-if [[ $HOST == laptop ]]; then
-  GRUB_DEVICE=$(jq -er '.grubDevices[0]' <<< "$requirements")
-  [[ $DEV -ef $GRUB_DEVICE ]] || { echo "The laptop bootloader requires $GRUB_DEVICE" >&2; exit 1; }
-fi
 if [[ -n $(target_mounts) ]]; then
   echo "Refusing to replace existing mounts under /mnt" >&2
   exit 1

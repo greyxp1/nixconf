@@ -11,8 +11,7 @@
     content = {
       type = "gpt";
       partitions = {
-        # Drop with laptop: mkDefault lets its BIOS layout replace this ESP.
-        ESP = lib.mkDefault {
+        ESP = {
           size = "512M";
           type = "EF00";
           content = {

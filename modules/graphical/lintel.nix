@@ -12,7 +12,6 @@
   systemctl = lib.getExe' pkgs.systemd "systemctl";
   niri = lib.getExe config.programs.niri.package;
   wallpaper = ./_assets/wallpaper.jpg;
-  hasSecrets = config.security.nix-secrets.enable;
   graphical = {
     after = ["graphical-session.target"];
     partOf = ["graphical-session.target"];
@@ -58,10 +57,10 @@ in {
       };
     };
     mail = "greyxp999@gmail.com";
-    mailPasswordFile = lib.mkIf hasSecrets config.security.nix-secrets.secrets."lintel/mail-password".path;
+    mailPasswordFile = config.security.nix-secrets.secrets."lintel/mail-password".path;
   };
 
-  security.nix-secrets.secrets = lib.mkIf hasSecrets {
+  security.nix-secrets.secrets = {
     "lintel/mail-password" = {
       owner = "grey";
       group = "users";
@@ -86,20 +85,17 @@ in {
     ++ lib.optional config.programs.yazi.enable (pkgs.linkFarm "yazi-icon" {
       "share/icons/hicolor/scalable/apps/yazi.png" = "${config.programs.yazi.package}/share/pixmaps/yazi.png";
     });
-  systemd.tmpfiles.rules =
-    [
-      "d /home/grey/.config/rbw 0700 grey users -"
-      "L+ /home/grey/.config/rbw/config.json - - - - ${pkgs.writeText "rbw-config.json" (builtins.toJSON {
-        base_url = "https://greyxp1.root.sx/vault";
-        email = "greyxp999@gmail.com";
-        pinentry = "lintel-pinentry";
-        sync_interval = 300;
-      })}"
-    ]
-    ++ lib.optionals hasSecrets [
-      "d /home/grey/.local/share/lintel 0700 grey users -"
-      "L+ /home/grey/.local/share/lintel/rbw-pin - - - - ${config.security.nix-secrets.secrets."lintel/rbw-pin".path}"
-    ];
+  systemd.tmpfiles.rules = [
+    "d /home/grey/.config/rbw 0700 grey users -"
+    "L+ /home/grey/.config/rbw/config.json - - - - ${pkgs.writeText "rbw-config.json" (builtins.toJSON {
+      base_url = "https://greyxp1.root.sx/vault";
+      email = "greyxp999@gmail.com";
+      pinentry = "lintel-pinentry";
+      sync_interval = 300;
+    })}"
+    "d /home/grey/.local/share/lintel 0700 grey users -"
+    "L+ /home/grey/.local/share/lintel/rbw-pin - - - - ${config.security.nix-secrets.secrets."lintel/rbw-pin".path}"
+  ];
 
   programs.niri.settings = {
     layer-rules = [

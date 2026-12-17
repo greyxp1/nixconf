@@ -57,7 +57,6 @@ in {
     (importTree ../../core)
     (importTree ../../graphical)
     ./_modules/sshfs.nix
-    ./_modules/sunshine.nix
     ./_modules/at2005usb.nix
     ./_modules/whisrs.nix
     ./_modules/gaming.nix

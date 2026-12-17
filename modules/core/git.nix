@@ -1,15 +1,13 @@
 {
   config,
   inputs,
-  lib,
   pkgs,
   ...
 }: let
   githubHosts = config.security.nix-secrets.templates."github-hosts";
   githubToken = config.security.nix-secrets.secrets."git/github-token";
 in {
-  # Drop with alma: the nix-secrets.enable guards here, since only alma disables nix-secrets.
-  security.nix-secrets = lib.mkIf config.security.nix-secrets.enable {
+  security.nix-secrets = {
     secrets."git/github-token" = {};
     templates."github-hosts" = {
       owner = "grey";
@@ -25,7 +23,7 @@ in {
       '';
     };
   };
-  systemd.tmpfiles.rules = lib.mkIf config.security.nix-secrets.enable [
+  systemd.tmpfiles.rules = [
     "d /home/grey/.config/gh 0700 grey users -"
     "C- /home/grey/.config/gh/hosts.yml 0600 grey users - ${githubHosts.path}"
   ];

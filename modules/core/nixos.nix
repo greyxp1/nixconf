@@ -20,7 +20,7 @@ in {
   hardware.block.defaultScheduler = "mq-deadline";
   security.sudo.extraConfig = "Defaults secure_path=\"/run/wrappers/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin\"";
 
-  security.nix-secrets = lib.mkIf config.security.nix-secrets.enable {
+  security.nix-secrets = {
     secrets = {
       "git/github-token" = {};
       "git/codeberg-token" = {};
@@ -35,7 +35,7 @@ in {
   nix = {
     daemonCPUSchedPolicy = "idle";
     daemonIOSchedClass = "idle";
-    extraOptions = lib.mkIf config.security.nix-secrets.enable ''
+    extraOptions = ''
       !include ${config.security.nix-secrets.templates."nix-access-tokens".path}
     '';
     settings =

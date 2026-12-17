@@ -32,11 +32,7 @@ in {
     inputs.t3code.nixosModules.default
   ];
 
-  security.nix-secrets.secrets."cliproxyapi/client-key" = {
-    owner = "grey";
-    # Drop with alma: its extra recipient, then re-encrypt the key for grey alone.
-    recipients = builtins.attrValues (import ../../.secrets/cliproxyapi/recipients.nix);
-  };
+  security.nix-secrets.secrets."cliproxyapi/client-key".owner = "grey";
   security.nix-secrets.secrets."server/cliproxyapi-management-key".owner = "grey";
   programs.t3code = {
     enable = true;
@@ -196,7 +192,7 @@ in {
       - When continuing work, read the source PR, branch or agent thread and later corrections, and verify handoff claims against current code. Reconcile delayed notifications with the current state before reporting. Continue in place unless I request a replacement. Treat corrections as steering and never stop only to promise more work.
       - Before mutating a shared checkout, inspect its status. Treat every dirty file as user-owned: preserve a patch or use an isolated worktree, never run restore, reset, checkout, clean, or equivalent commands on it, and never discard changes to make a command succeed.
       - Keep build links, scripts, saved patches and other scratch files out of home directories and checkouts. Build with `--no-link` or `--print-out-paths`, put scratch files in a temporary directory and remove them when the task ends.
-      - Keep instructions and custom skills in `/home/grey/Projects/nixconf/modules/core/t3code.nix`. Do not create project `AGENTS.md` or `.agents/` files. School reports follow the `school-report` skill.
+      - Keep instructions and custom skills in `/home/grey/Projects/nixconf/modules/core/t3code.nix`. Do not create project `AGENTS.md` or `.agents/` files.
 
       ## Git and publishing
       - Automatically commit completed work, staging only task changes. Before finishing, fold attempts, follow-up fixes, cleanup and related docs into the relevant commits of this task's series (including dropping a change and its revert when removing a feature), split independently useful changes, honor requested grouping and name commits for final results. When force-pushing rewritten history, use force-with-lease tied to the remote head observed before rewriting.
@@ -243,11 +239,10 @@ in {
 
         For Niri handoffs, confirm the setup is ready and give the steps, host and exact workspace from `get_session_state`. A completed sign-in does not authorize resuming, so wait for me to return control. Inspect the app again after any handoff.
       '';
-      # Drop with alma: its mention in the description and its two Alma rules.
       nixconf = ''
         ---
         name: nixconf
-        description: "Use when editing /home/grey/Projects/nixconf, updating its .tack/pins.toml pins, or inspecting, building, activating, deploying or restarting hosts such as desktop, server or alma."
+        description: "Use when editing /home/grey/Projects/nixconf, updating its .tack/pins.toml pins, or inspecting, building, activating, deploying or restarting hosts such as desktop or server."
         ---
         ## Hosts
         - Identify the actual host with `hostnamectl` and `/etc/os-release` before inspecting or changing its configuration.
@@ -266,10 +261,7 @@ in {
         - Design custom NixOS modules for nixpkgs: reusable options and defaults, standard module conventions and personal settings in consuming modules. Shared definitions stay plain and the host that overrides one marks its value, such as `lib.mkForce`. Use Home Manager as a reference without copying its interface.
         - Use supported package/PATH integration and readable commands, such as Helix `extraPackages` with `command = "mpls"`.
         - Change inputs in `.tack/pins.toml` and run `tack update` from an isolated worktree or a clean checkout. Apply only the requested pin diff back to a dirty checkout after reviewing it. Fold a pin update into any recent lock-update commit touching that pin, push it from the desktop checkout and pull it on the other host checkouts before building there.
-        - Keep Alma-specific selection, exclusions, overrides and compatibility under `modules/hosts/alma` and adapt Alma to shared NixOS configuration, never the reverse. Shared modules hold no values or comments chosen for Alma.
-        - Alma is a portable school SSD whose network blocks HTTP and ICMP. Use direct HTTPS repositories, never ping as a connectivity gate. Preserve SELinux-labelled local boot/login launchers, native TTY2 recovery and verified tty1 graphical login before recommending a reboot.
       '';
-      # Drop with alma: its mention in the phone host list.
       android-device = ''
         ---
         name: android-device
@@ -277,16 +269,9 @@ in {
         ---
         Install release builds, since debug builds feel laggy. Build in the project's Nix environment, or a temporary `nix-shell` with a JDK and an `androidenv` SDK whose `GRADLE_OPTS` points `aapt2FromMavenOverride` at the SDK's aapt2. Sign Sunlith release APKs with `server`'s `/home/grey/.android/debug.keystore`, which matches the `KEYSTORE_BASE64` Actions secret on `greyxp1/sunlith` so local installs and GitHub Releases update in place. Stop Gradle and Kotlin daemons afterwards, without letting `pkill -f` match its own command.
 
-        Before reporting my Pixel unavailable, check `adb devices -l` locally and on all reachable user hosts, including `desktop`, `alma` and other online hosts from `tailscale status`. Use `tailscale ssh grey@<host>`. Copy the APK to a temporary file on the connected host before `adb install`, because `adb shell` consumes stdin. Installing and driving the app under development is authorized, but check `topResumedActivity` on its own before each install or input. When another app is in front, ask through the question UI with a "Continue" choice before taking over the phone.
+        Before reporting my Pixel unavailable, check `adb devices -l` locally and on all reachable user hosts, including `desktop` and other online hosts from `tailscale status`. Use `tailscale ssh grey@<host>`. Copy the APK to a temporary file on the connected host before `adb install`, because `adb shell` consumes stdin. Installing and driving the app under development is authorized, but check `topResumedActivity` on its own before each install or input. When another app is in front, ask through the question UI with a "Continue" choice before taking over the phone.
 
         T3 device tools cover emulators, so drive the phone with `adb shell input`. Check results with `screencap` scaled down or cropped, `screenrecord` for animations and `uiautomator dump` for coordinates.
-      '';
-      school-report = ''
-        ---
-        name: school-report
-        description: "Use when writing a school report, lab report or TP answers."
-        ---
-        Check previous reports or work in the project first and match their style, structure and level of detail. Use short numbered noun phrases such as "Configuration des interfaces d’Edge" with the action, device and network details, and put requested steps and commands under the matching questions. Keep explanations concise and proportional to the assignment, omitting overly granular or obvious details. Avoid parentheses by folding needed details into plain sentences, use common Cisco CLI abbreviations and avoid long dashes.
       '';
       prepare-pr-or-issue = ''
         ---
@@ -376,9 +361,8 @@ in {
 
         Update shared instructions, provider-specific instructions or inline skills, keeping general preferences in Global, provider-only rules in that provider's instructions, project invariants in Projects, nixconf and host rules in the `nixconf` skill and situational guidance in skills. Follow configuration validation and commit rules.
       '';
-      # The pool serves its thread API only through the public origin, which every host reaches, including the proxy
-      # host. Only hosts that decrypt my secrets hold the management key it requires.
-      thread-history = lib.mkIf config.security.nix-secrets.enable ''
+      # The pool serves its thread API only through the public origin, which every host reaches, including the proxy host.
+      thread-history = ''
         ---
         name: thread-history
         description: "Use when I ask about earlier threads or past work whose thread isn't reachable, such as one from a host that is offline."

@@ -6,7 +6,7 @@
   ...
 }: let
   secrets = config.security.nix-secrets;
-  defaultRecipient = builtins.head secrets.defaultRecipients;
+  identityPath = "/persistent/secrets/age.key";
 in {
   imports = [inputs.nix-secrets.nixosModules.default];
 
@@ -14,25 +14,25 @@ in {
     enable = true;
     # The regular activation script can decrypt secrets before local accounts are created.
     activate.method =
-      if builtins.any (entry: entry.enable && entry.neededForUsers) (
-        builtins.attrValues secrets.secrets ++ builtins.attrValues secrets.templates
-      )
+      if
+        builtins.any (entry: entry.enable && entry.neededForUsers) (
+          builtins.attrValues secrets.secrets ++ builtins.attrValues secrets.templates
+        )
       then "activationScripts"
       else "systemd";
     storage = ../../.secrets;
     storagePath = "/home/grey/Projects/nixconf/.secrets";
-    identityPaths = ["/persistent/secrets/age.key"];
+    identityPaths = [identityPath];
     recipientAliases.grey = "age1usgdmt83jnvnecv8lrcn8n7nz4zer4z3nq8ndmrxpa38gt6s8afsc7nfxe";
     defaultRecipients = ["grey"];
   };
 
-  # Drop with alma: the secrets.enable guards here, since only alma disables nix-secrets.
-  systemd.services.nix-secrets-activate = lib.mkIf (secrets.enable && secrets.activate.enable && secrets.activate.method == "systemd") {
+  systemd.services.nix-secrets-activate = lib.mkIf (secrets.activate.enable && secrets.activate.method == "systemd") {
     before = ["systemd-tmpfiles-setup.service"];
-    unitConfig.ConditionPathExists = map (path: "|${path}") secrets.identityPaths;
+    unitConfig.ConditionPathExists = ["|${identityPath}"];
   };
 
-  environment.systemPackages = lib.mkIf secrets.enable [
+  environment.systemPackages = [
     (pkgs.writeShellApplication {
       name = "restore-secrets";
       runtimeInputs = [pkgs.age pkgs.coreutils pkgs.systemd];
@@ -41,14 +41,14 @@ in {
           echo "Run sudo restore-secrets." >&2
           exit 1
         fi
-        key=${lib.escapeShellArg (builtins.head secrets.identityPaths)}
+        key=${lib.escapeShellArg identityPath}
         if [[ -e $key || -L $key ]]; then
           echo "An age key is already installed." >&2
           exit 1
         fi
         identity=$(systemd-ask-password "Paste your age key")
         if ! recipient=$(printf '%s\n' "$identity" | age-keygen -y 2>/dev/null) ||
-          [[ $recipient != ${lib.escapeShellArg (secrets.recipientAliases.${defaultRecipient} or defaultRecipient)} ]]; then
+          [[ $recipient != ${lib.escapeShellArg secrets.recipientAliases.grey} ]]; then
           echo "This key cannot decrypt your nixconf secrets." >&2
           exit 1
         fi

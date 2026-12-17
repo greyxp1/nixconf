@@ -6,21 +6,10 @@ systems = "default"
 flake-parts = "flake-parts"
 [inputs.nixpkgs]
 url = "gh:nixos/nixpkgs/nixos-unstable"
-[inputs.sunshine]
-url = "git+https://github.com/LizardByte/Sunshine?rev=774be88e41b5ddfe6cea5baab4ad658e3cb4adde"
-type = "fetch"
-submodules = true
-[inputs.moonlight-embedded]
-url = "git+https://github.com/moonlight-stream/moonlight-embedded?ref=refs/pull/940/head"
-type = "fetch"
-submodules = true
 [inputs.preservation]
 url = "gh:nix-community/preservation"
 [inputs.disko]
 url = "gh:nix-community/disko"
-# Drop with alma: only alma and install-alma.sh use System Manager.
-[inputs.system-manager]
-url = "gh:numtide/system-manager"
 [inputs.helium]
 url = "gh:greyxp1/helium-flake"
 [inputs.nixcord]
