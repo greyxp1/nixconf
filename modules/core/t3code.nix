@@ -116,7 +116,7 @@ in {
       enable = true;
       instructions = ''
         # Codex
-        - For web pages, use the `ardia` command in a background task-owned tab of my Ardia profile. For native apps, use Niri's agents workspace. Never take over my foreground windows or open another browser instance on my profile. Load the `desktop-and-browser` skill before either.
+        - For web pages, use the `ardia` command in a background task-owned tab of my Ardia profile. Ardia ignores clicks and typing in background tabs, so pages that need input require foreground approval and `ardia browse tab <id> --show` first. For native apps, use Niri's agents workspace. Never take over my foreground windows or open another browser instance on my profile. Load the `desktop-and-browser` skill before either.
       '';
       settings = {
         hooks = lib.mkIf (graphical && config.programs.niri.package.mcpCompletionCleanup or false) {
@@ -208,6 +208,9 @@ in {
       - Keep my fork as one commit on upstream `main`. After each change, rebase onto upstream `main`, fold the change into that commit, force-push `origin/main`, update the nixconf pin and deploy to the server.
       - Use the Grey client for live proxy checks. Select its key by exact name and fail if unavailable.
 
+      ## lintel `/home/grey/Projects/lintel`
+      - After each change, push `origin/main`, update the nixconf pin and deploy to `desktop`.
+
       ## niri `/home/grey/Projects/niri`
       - Keep each fork feature as one commit on `personal` and fold related fixes into it. Keep separate branches for work pending integration and for open PRs. Cherry-pick open PR changes onto `personal` and delete integrated feature branches once they have no open PR. Keep dependencies explicit and preserve all existing features when rewriting history.
       - Keep Niri computer-use, private-session startup and filesystem isolation in the Niri fork. Configure its package and MCP registration in nixconf. Avoid extra compositor dependencies such as Sway.
@@ -255,6 +258,7 @@ in {
         - Keep host-specific behavior and compatibility fixes under `modules/hosts/<host>`, not shared modules.
         - Design custom NixOS modules for nixpkgs: reusable options and defaults, standard module conventions and personal settings in consuming modules. Shared definitions stay plain and the host that overrides one marks its value, such as `lib.mkForce`. Use Home Manager as a reference without copying its interface.
         - Use supported package/PATH integration and readable commands, such as Helix `extraPackages` with `command = "mpls"`.
+        - Store API keys, tokens and other setup credentials in `nix-secrets` and wire services or fetchers to those secret paths so hosts survive reinstalls.
         - Change inputs in `.tack/pins.toml` and run `tack update` from an isolated worktree or a clean checkout. Apply only the requested pin diff back to a dirty checkout after reviewing it. Fold a pin update into any recent lock-update commit touching that pin, push it from the desktop checkout and pull it on the other host checkouts before building there.
       '';
       android-device = ''
