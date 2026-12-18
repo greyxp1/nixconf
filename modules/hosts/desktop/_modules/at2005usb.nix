@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -7,11 +8,17 @@
   rate = 48000;
   stereo = ["FL" "FR"];
   micCard = "AT2005USB";
+  hushmic = inputs.hushmic.packages.${pkgs.stdenv.hostPlatform.system}.hushmic.overrideAttrs (old: {
+    # Sandbox scheduler policy differs from a desktop timeshare thread, causing this RT test to panic.
+    checkFlags =
+      (old.checkFlags or [])
+      ++ ["--skip=rt::tests::timeshare_data_loop_in_this_process_never_requests_a_policy_change"];
+  });
   mixMusic = config.services.lintel.musicMic.enable;
-  publicMicSource = "rnnoise_source";
+  publicMicSource = "mic_source";
   micSource =
     if mixMusic
-    then "rnnoise_filtered"
+    then "mic_filtered"
     else publicMicSource;
   rawMicSource = "alsa_input.usb-Audio-Technica_AT2005USB-00.analog-stereo";
   headphonesSink = "alsa_output.usb-Audio-Technica_AT2005USB-00.analog-stereo";
@@ -107,24 +114,19 @@ in {
         "alsa_input.pci-0000_09_00.4.analog-stereo"
       ];
 
-    extraLadspaPackages = [pkgs.rnnoise-plugin.ladspa pkgs.ladspaPlugins];
+    extraLadspaPackages = [hushmic pkgs.ladspaPlugins];
     extraConfig.pipewire = {
-      "50-rnnoise"."context.modules" = [
+      "50-mic-filter"."context.modules" = [
         (filterChain {
-          "node.description" = "RNNoise Microphone";
-          "media.name" = "RNNoise Microphone";
+          "node.description" = "HushMic Microphone";
+          "media.name" = "HushMic Microphone";
           "filter.graph" = {
             nodes = [
               {
                 type = "ladspa";
-                name = "rnnoise";
-                plugin = "librnnoise_ladspa";
-                label = "noise_suppressor_stereo";
-                control = {
-                  "VAD Threshold (%)" = 85.0;
-                  "VAD Grace Period (ms)" = 200.0;
-                  "Retroactive VAD Grace (ms)" = 0.0;
-                };
+                name = "dpdfnet";
+                plugin = "libdpdfnet_ladspa";
+                label = "dpdfnet_mono";
               }
               {
                 type = "ladspa";
@@ -132,23 +134,23 @@ in {
                 plugin = "fast_lookahead_limiter_1913";
                 label = "fastLookaheadLimiter";
                 control = {
-                  "Input gain (dB)" = 8.0;
-                  "Limit (dB)" = -1.0;
+                  "Input gain (dB)" = 5.0;
+                  "Limit (dB)" = -3.0;
                   "Release time (s)" = 0.15;
                 };
               }
             ];
             links = [
               {
-                output = "rnnoise:Output (L)";
+                output = "dpdfnet:Output";
                 input = "limiter:Input 1";
               }
               {
-                output = "rnnoise:Output (R)";
+                output = "dpdfnet:Output";
                 input = "limiter:Input 2";
               }
             ];
-            inputs = ["rnnoise:Input (L)" "rnnoise:Input (R)"];
+            inputs = ["dpdfnet:Input"];
             outputs = ["limiter:Output 1" "limiter:Output 2"];
           };
           "capture.props" =
@@ -156,7 +158,7 @@ in {
               "node.name" = "capture.${micSource}";
               "node.passive" = true;
               "audio.rate" = rate;
-              "audio.position" = stereo;
+              "audio.position" = ["MONO"];
             }
             // lib.optionalAttrs mixMusic {
               "target.object" = rawMicSource;
@@ -169,7 +171,7 @@ in {
               if mixMusic
               then "Audio/Source/Internal"
               else "Audio/Source";
-            "node.description" = "RNNoise Microphone";
+            "node.description" = "HushMic Microphone";
             "audio.rate" = rate;
             "audio.position" = stereo;
             "priority.session" = 2000;

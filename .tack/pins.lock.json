@@ -9,6 +9,7 @@
     "disko": "github:nix-community/disko",
     "eac-runtime": "https://github.com/lutris/buildbot/releases/download/2022.06.23/{tag}",
     "easyanticheat-eos": "https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup",
+    "hushmic": "github:Fovty/hushmic-nix",
     "hydro": "github:greyxp1/hydro",
     "iets": "github:numtide/iets",
     "lintel": "github:greyxp1/lintel",
@@ -128,6 +129,15 @@
     "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
     "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
     "lastModified": 1796169493
+  },
+  "hushmic": {
+    "type": "github",
+    "owner": "Fovty",
+    "repo": "hushmic-nix",
+    "rev": "8f53cb8bedc661924bbfac93f680c51a5f4fe915",
+    "narHash": "sha256-Wd+TA0zfz7rBlKueEgA0Z7B0tCKGMPmjzRcwJfLazbU=",
+    "lastModified": 1797441836,
+    "public": true
   },
   "hydro": {
     "type": "github",

@@ -81,6 +81,9 @@ url = "gh:chaotic-cx/nyx/nyxpkgs-unstable"
 # Uses its own nixpkgs to match the kernel, systemd and NVIDIA builds on its cache.
 exclude_follow = ["nixpkgs"]
 
+[inputs.hushmic]
+url = "gh:Fovty/hushmic-nix"
+
 [inputs.easyanticheat-eos]
 url = "https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup"
 type = "fixed"
