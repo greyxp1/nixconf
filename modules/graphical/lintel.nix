@@ -65,7 +65,7 @@ in {
       owner = "grey";
       group = "users";
     };
-    "lintel/rbw-pin" = {
+    "lintel/rbw-password" = {
       owner = "grey";
       group = "users";
     };
@@ -94,7 +94,7 @@ in {
       sync_interval = 300;
     })}"
     "d /home/grey/.local/share/lintel 0700 grey users -"
-    "L+ /home/grey/.local/share/lintel/rbw-pin - - - - ${config.security.nix-secrets.secrets."lintel/rbw-pin".path}"
+    "L+ /home/grey/.local/share/lintel/rbw-password - - - - ${config.security.nix-secrets.secrets."lintel/rbw-password".path}"
   ];
 
   programs.niri.settings = {
