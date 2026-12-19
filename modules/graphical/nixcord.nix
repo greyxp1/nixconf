@@ -9,7 +9,6 @@
     enable = true;
     user = "grey";
     useGlobalPkgs = true;
-    discord.enable = false;
     config.themes.catppuccin-mocha = builtins.readFile "${inputs.cord-stash}/themes/catppuccin-mocha.css";
     userPlugins = {
       autoReact = "${inputs.cord-stash}/plugins/AutoReact";
