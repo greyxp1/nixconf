@@ -9,11 +9,16 @@
   # Holds the Google Drive OAuth token, so it is stored by hand after signing in and
   # the backup stays inactive until then.
   rclone = "server/restic-rclone";
+  # The ld user's external library, kept out of the main timeline. Syncthing receives the
+  # phone's ld folder into phone/ and keeps files after the phone deletes them, while
+  # takeout/ holds older ones only Google Takeout had.
+  ld = "/var/lib/ld";
   mounts = {
-    immich-server = [cfg.mediaLocation];
+    immich-server = [cfg.mediaLocation ld];
     immich-machine-learning = ["/var/cache/immich"];
     postgresql = ["/var/lib/postgresql"];
-    restic-backups-immich = [cfg.mediaLocation "/var/cache/restic-backups-immich"];
+    restic-backups-immich = [cfg.mediaLocation ld "/var/cache/restic-backups-immich"];
+    syncthing = [ld];
   };
 in {
   services.immich.enable = true;
@@ -30,7 +35,7 @@ in {
     rcloneConfigFile = secrets.secrets.${rclone}.path;
     initialize = true;
     # Thumbnails and encoded videos are regenerated from these.
-    paths = map (dir: "${cfg.mediaLocation}/${dir}") ["library" "upload" "profile" "backups"];
+    paths = map (dir: "${cfg.mediaLocation}/${dir}") ["library" "upload" "profile" "backups"] ++ [ld];
     # Runs after Immich's database dump at 2:00.
     timerConfig = {
       OnCalendar = "04:00";
@@ -40,7 +45,33 @@ in {
     checkOpts = ["--with-cache" "--read-data-subset=500M"];
   };
 
+  services.syncthing.settings.folders.ld = {
+    path = "${ld}/phone";
+    devices = ["pixel-9"];
+    type = "receiveonly";
+    ignoreDelete = true;
+  };
+
+  systemd.tmpfiles.settings.ld = {
+    "${ld}/phone".d = {
+      user = "grey";
+      group = "users";
+    };
+    "${ld}/takeout".d = {
+      user = "grey";
+      group = "users";
+    };
+    # Recursive, so Immich also reads files that predate the default ACL.
+    ${ld}."A+".argument = "u:${cfg.user}:r-X,d:u:${cfg.user}:r-X";
+  };
+
   preservation.preserveAt."/persistent".directories = [
+    {
+      directory = ld;
+      user = "grey";
+      group = "users";
+      mode = "0750";
+    }
     {
       directory = cfg.mediaLocation;
       user = cfg.user;
