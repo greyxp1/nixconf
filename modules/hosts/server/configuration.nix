@@ -43,7 +43,7 @@
 
   services.tailscale = {
     useRoutingFeatures = "server";
-    extraSetFlags = ["--advertise-exit-node=true"];
+    extraSetFlags = ["--advertise-exit-node=true" "--accept-dns=true"];
   };
 
   imports = [
