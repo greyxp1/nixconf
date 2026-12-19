@@ -57,5 +57,6 @@
     ./_modules/cliproxyapi.nix
     ./_modules/vaultwarden.nix
     ./_modules/quire.nix
+    ./_modules/immich.nix
   ];
 }
