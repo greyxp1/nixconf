@@ -13,7 +13,10 @@
   # phone's ld folder into phone/ and keeps files after the phone deletes them, while
   # takeout/ holds older ones only Google Takeout had.
   ld = "/var/lib/ld";
+  # A main user API key with only the asset.upload and asset.delete permissions.
+  ldSweepKey = "server/immich-ld-sweep-key";
   mounts = {
+    immich-ld-sweep = [ld];
     immich-server = [cfg.mediaLocation ld];
     immich-machine-learning = ["/var/cache/immich"];
     postgresql = ["/var/lib/postgresql"];
@@ -27,6 +30,7 @@ in {
   security.nix-secrets.secrets = {
     "server/restic-password".generator.alphanumeric.length = 64;
     ${rclone}.enable = builtins.pathExists (secrets.storage + "/${rclone}.enc");
+    ${ldSweepKey}.owner = cfg.user;
   };
 
   services.restic.backups.immich = {
@@ -118,6 +122,37 @@ in {
           ExecStart = "${pkgs.tailscale}/bin/tailscale serve --bg --https=${toString cfg.port} http://localhost:${toString cfg.port}";
           ExecStop = "${pkgs.tailscale}/bin/tailscale serve --https=${toString cfg.port} off";
         };
+      };
+      # External library checksums hash the path, so the main user's uploads are matched by
+      # file content instead. Media moved into ld after the phone backed it up leaves the main
+      # timeline this way, staying in the trash until it empties.
+      immich-ld-sweep = {
+        description = "Trash main Immich uploads that are also in the ld library";
+        wants = ["immich-server.service"];
+        after = ["immich-server.service"];
+        startAt = "daily";
+        path = [pkgs.curl pkgs.jq];
+        serviceConfig = {
+          Type = "oneshot";
+          User = cfg.user;
+        };
+        script = ''
+          set -o pipefail
+          api=http://localhost:${toString cfg.port}/api
+          headers=(-H "x-api-key: $(< ${secrets.secrets.${ldSweepKey}.path})" -H "Content-Type: application/json")
+          dupes=$(find ${ld} -type f -not -path '*/.st*' -not -name '*.xmp' -print0 | xargs -0 -r sha1sum |
+            jq -R 'capture("^(?<checksum>[0-9a-f]{40})  (?<id>.*)$")?' | jq -sc '. as $all | range(0; length; 500) | {assets: $all[.:. + 500]}' |
+            while read -r batch; do
+              curl -fsS "''${headers[@]}" --data "$batch" "$api/assets/bulk-upload-check" |
+                jq -c '.results[] | select(.action == "reject" and (.isTrashed | not)) | {id: .assetId, file: .id}'
+            done)
+          if [[ -z $dupes ]]; then
+            echo "No main uploads duplicate the ld library"
+            exit 0
+          fi
+          jq -r '"Trashing \(.id), a copy of \(.file)"' <<< "$dupes"
+          curl -fsS -X DELETE "''${headers[@]}" --data "$(jq -sc '{ids: map(.id) | unique}' <<< "$dupes")" "$api/assets"
+        '';
       };
     }
   ];
