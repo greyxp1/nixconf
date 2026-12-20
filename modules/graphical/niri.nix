@@ -13,11 +13,19 @@
     vellum.enable = true;
     greetd = {
       enable = true;
-      # Log straight into niri at boot and after logout, when greetd exits and systemd restarts it.
+      # Log straight into niri at boot and after logout. initial_session gives logind a user session
+      # rather than a greeter one. After logout the greeter exits at once, so greetd exits cleanly and
+      # systemd restarts it. The runfile lives in greetd's RuntimeDirectory, which systemd removes on
+      # restart, so initial_session runs again.
       # swaylock locks every session immediately, so unlocking only asks for the PIN.
-      settings.default_session = {
-        command = "niri-session";
-        user = "grey";
+      restart = true;
+      settings = {
+        general.runfile = "/run/greetd/run";
+        initial_session = {
+          command = "niri-session";
+          user = "grey";
+        };
+        default_session.command = "${pkgs.coreutils}/bin/true";
       };
     };
     niri-screenshare = {
@@ -26,6 +34,12 @@
       dynamicCast = true;
       dynamicCastAutoSelectMonitor = true;
     };
+  };
+  systemd.services.greetd = {
+    serviceConfig.RuntimeDirectory = "greetd";
+    # pam_systemd reads this from the unit, so logind elects the session as the user's display over
+    # remote tty sessions, and polkit treats requests from user services as coming from the desktop.
+    environment.XDG_SESSION_TYPE = "wayland";
   };
   environment = {
     sessionVariables.ACCESSIBILITY_ENABLED = "1";
