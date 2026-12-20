@@ -170,12 +170,12 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "lintel",
-    "rev": "6f7132d1a64d6b63144b3bdc00336578e50a238e",
-    "narHash": "sha256-oTdn1YuvxQFVWjuflyAoWHOIfWb5ZG/fOKGpc+hAVbY=",
-    "lastModified": 1797715071,
+    "rev": "ddb46e8e83b9db0874ab44ee172f9bb985efefff",
+    "narHash": "sha256-QqjZXoYF/PNMWqzBDJbqmYlwsThXNIcND49XNhbATfY=",
+    "lastModified": 1797793114,
     "archive": {
-      "hash": "sha256-HPKlbEJDsnbEZZsE373yMUNWMRfOEvRpCjKnXO1uwiI=",
-      "outHash": "sha256-0/tpPtA8wt1PvbOhRVp0Nxfwp6qRToq0fy02vD3JaUA="
+      "hash": "sha256-1SOGYw6b734+bQPwvYLjG3Ep5gEGo/3NRTUO4+PwSQM=",
+      "outHash": "sha256-U5LjzidzJ1WXXoOenAkm7AVQPxQLs5PH+orjl7EsdWM="
     },
     "public": true
   },

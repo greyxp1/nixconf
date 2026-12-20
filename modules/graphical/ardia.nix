@@ -46,7 +46,6 @@
     };
 
     extraPolicies = {
-      "3rdparty".extensions.nngceckbapebfimnlniiiahkandclblb.environment.base = "https://greyxp1.root.sx/vault";
       AutoLaunchProtocolsFromOrigins = [
         {
           allowed_origins = ["https://discord.com"];
@@ -68,8 +67,8 @@
       alternatePlayer.id = "aojjiodaaogdbbcnbpjnojilccopgcbk;https://edge.microsoft.com/extensionwebstorebase/v1/crx";
       awesomeScreenRecorder.id = "nlipoenfbbikpbjkfpfillcgkoblgpmj";
 
-      bitwarden = {
-        id = "nngceckbapebfimnlniiiahkandclblb";
+      bramble = {
+        id = "kmokhdhoggbdcgoepifeckhgbfakaknm";
         pin = true;
       };
 

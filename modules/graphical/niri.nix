@@ -100,17 +100,6 @@
             open-on-workspace = "browser";
           }
           {
-            matches = [
-              {"app-id" = "^chrome-nngceckbapebfimnlniiiahkandclblb-Default$";}
-              {
-                "app-id" = "^ardia$";
-                title = "^(Bitwarden|Log in with passkey\\?|Extension: \\(Bitwarden.*)$";
-              }
-            ];
-            open-floating = true;
-            block-out-from = "screencast";
-          }
-          {
             matches = [{title = "^discord\\.com is sharing your screen\\.$";}];
             opacity = 0.0;
             open-focused = false;

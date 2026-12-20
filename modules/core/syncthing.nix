@@ -17,7 +17,6 @@
   computers = ["desktop" "server"];
   notes = "/home/grey/Sync/Notes";
   books = "/home/grey/Sync/Books";
-  backup = "/home/grey/Sync/Backups/vaultwarden";
   privateDirectory = {
     user = "grey";
     group = "users";
@@ -54,11 +53,6 @@ in {
         # Sends edits a second after saving instead of the default ten.
         fsWatcherDelayS = 1;
       };
-      folders.vaultwarden = lib.mkIf (builtins.elem host computers) {
-        path = if host == "server" then "/var/backup/vaultwarden" else backup;
-        devices = lib.remove host computers;
-        type = lib.mkIf (host == "server") "sendonly";
-      };
       # Quire server's library, kept off the phone, which the server serves instead.
       folders.books-server = {
         path = "${books}/Server";
@@ -73,21 +67,17 @@ in {
       options.urAccepted = -1;
     };
   };
-  systemd.tmpfiles.settings.syncthing = lib.mkMerge [
-    (lib.mkIf ((config.services.syncthing.settings.folders.vaultwarden.path or null) == backup)
-      (lib.genAttrs [(dirOf backup) backup "${backup}/.stfolder"] (_: {d = privateDirectory;})))
-    {
-      "/home/grey/Sync".d = privateDirectory;
-      # Owned by grey, as tmpfiles would otherwise create these as root for the paths below.
-      ${notes}.d = privateDirectory;
-      ${books}.d = privateDirectory;
-      # Ignore patterns stay per device, so Obsidian keeps its settings on the phone.
-      "${notes}/.stignore".f = {
-        user = "grey";
-        group = "users";
-        mode = "0644";
-        argument = ".obsidian";
-      };
-    }
-  ];
+  systemd.tmpfiles.settings.syncthing = {
+    "/home/grey/Sync".d = privateDirectory;
+    # Owned by grey, as tmpfiles would otherwise create these as root for the paths below.
+    ${notes}.d = privateDirectory;
+    ${books}.d = privateDirectory;
+    # Ignore patterns stay per device, so Obsidian keeps its settings on the phone.
+    "${notes}/.stignore".f = {
+      user = "grey";
+      group = "users";
+      mode = "0644";
+      argument = ".obsidian";
+    };
+  };
 }

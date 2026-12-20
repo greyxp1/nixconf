@@ -65,17 +65,11 @@ in {
       owner = "grey";
       group = "users";
     };
-    "lintel/rbw-password" = {
-      owner = "grey";
-      group = "users";
-    };
   };
 
   environment.systemPackages =
     [
       pkgs.cliphist
-      pkgs.rbw
-      pkgs.wtype
       (sessionAction "lock" "Lock" "status/system-lock-screen" "${systemctl} --user start lock.target")
       (sessionAction "suspend" "Lock and suspend" "status/weather-clear-night" "${lockAndSuspend}")
       (sessionAction "logout" "Log out" "actions/system-log-out" "${niri} msg action quit")
@@ -85,17 +79,6 @@ in {
     ++ lib.optional config.programs.yazi.enable (pkgs.linkFarm "yazi-icon" {
       "share/icons/hicolor/scalable/apps/yazi.png" = "${config.programs.yazi.package}/share/pixmaps/yazi.png";
     });
-  systemd.tmpfiles.rules = [
-    "d /home/grey/.config/rbw 0700 grey users -"
-    "L+ /home/grey/.config/rbw/config.json - - - - ${pkgs.writeText "rbw-config.json" (builtins.toJSON {
-      base_url = "https://greyxp1.root.sx/vault";
-      email = "greyxp999@gmail.com";
-      pinentry = "lintel-pinentry";
-      sync_interval = 300;
-    })}"
-    "d /home/grey/.local/share/lintel 0700 grey users -"
-    "L+ /home/grey/.local/share/lintel/rbw-password - - - - ${config.security.nix-secrets.secrets."lintel/rbw-password".path}"
-  ];
 
   programs.niri.settings = {
     layer-rules = [
@@ -117,7 +100,6 @@ in {
     binds =
       {
         "Mod+C".action.spawn = [shell "toggle-bar"];
-        "Mod+P".action.spawn = [shell "picker" "passwords"];
         "Mod+V".action.spawn = [shell "picker" "clipboard"];
         XF86AudioRaiseVolume.action.spawn = lib.mkForce [shell "volume" "up"];
         XF86AudioLowerVolume.action.spawn = lib.mkForce [shell "volume" "down"];

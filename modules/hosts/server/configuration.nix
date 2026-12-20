@@ -55,7 +55,6 @@
     ./_modules/website.nix
     ./_modules/derper.nix
     ./_modules/cliproxyapi.nix
-    ./_modules/vaultwarden.nix
     ./_modules/quire.nix
   ];
 }
