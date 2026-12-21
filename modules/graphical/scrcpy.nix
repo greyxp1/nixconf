@@ -1,4 +1,7 @@
 {pkgs, ...}: {
+  # Unlocks the Pixel 9 over adb.
+  security.nix-secrets.secrets."desktop/phone-password" = {};
+
   environment.systemPackages = [
     pkgs.scrcpy
     pkgs.android-tools
