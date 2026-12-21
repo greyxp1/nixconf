@@ -82,7 +82,6 @@ in {
     (importTree ../../graphical)
     ./_modules/sshfs.nix
     ./_modules/at2005usb.nix
-    ./_modules/whisrs.nix
     ./_modules/gaming.nix
     ./_modules/rocket-league.nix
     ./_modules/kovaaks.nix
