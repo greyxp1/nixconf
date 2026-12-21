@@ -38,9 +38,9 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "ardia-flake",
-    "rev": "fc598d09c3c2357911ed1229f6d41765dd07bcfa",
-    "narHash": "sha256-RkDqwnX+fJGFusgZJdLJo2Se3Ab1SqizKg6Qbt5eIEU=",
-    "lastModified": 1797748428,
+    "rev": "5521801bfc5bcf2750a658d6346702ea46ce2b32",
+    "narHash": "sha256-yQg6KWjlo/4yxNbyjyvCi2597Ua1pOx03ArR0BxdkCg=",
+    "lastModified": 1797930423,
     "public": true
   },
   "catppuccin": {
@@ -56,19 +56,18 @@
     "type": "github",
     "owner": "chaotic-cx",
     "repo": "nyx",
-    "rev": "611deb678d88091ed5b2648c51636144043cbec6",
-    "narHash": "sha256-CXXhQt+zOZBQ/pEFyawvVya2dyaUQGfw6y7Gr0rwmnk=",
-    "lastModified": 1797750123,
+    "rev": "3eb02cf7a326f316e2a3d6b427481a54f70dae53",
+    "narHash": "sha256-KXbFfAkdui/gqypz3alYHw5+dDwehY00+tIn5sHQfms=",
+    "lastModified": 1797865545,
     "public": true
   },
   "cliproxyapi": {
     "type": "github",
     "owner": "greyxp1",
     "repo": "CLIProxyAPI",
-    "rev": "941ff188fc988f8d6bb60cb149cc50e52e1adcb2",
-    "narHash": "sha256-D+613pXjpTNjyUQRIxOhsk80gSHxZPezGNggmP1k+tQ=",
-    "lastModified": 1797749209,
-    "public": true
+    "rev": "3eb42f44d923a7c95b7a314d506e78999c1f588c",
+    "narHash": "sha256-KirSSvDcepU7X44Q0zY5Rd/7eH3VsRXMD+h22QQIdmQ=",
+    "lastModified": 1798169825
   },
   "compress-yazi": {
     "type": "github",
@@ -108,9 +107,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "disko",
-    "rev": "a4a30114d91417e1cb2e211418eb8a952cbfd760",
-    "narHash": "sha256-VIwO+hqaTPucB9gInsZNw3VCpLr+irPc+nq6IVZhpAc=",
-    "lastModified": 1797487853,
+    "rev": "3e14a26897708a94c42a5ffdf1a5b5b20a46138f",
+    "narHash": "sha256-g3pRPnE1Tp53eoaaEpDQSryDX2CSKh25rW2f+Hz+l78=",
+    "lastModified": 1797831594,
     "public": true
   },
   "eac-runtime": {
@@ -227,9 +226,9 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "niri",
-    "rev": "eb533b070cc37fab6654cb1c35f115b4e4fdc889",
-    "narHash": "sha256-BmjjKtPSpQNv5R9lB/CVTwRjOyTRAj4O6Tkio4ZV7vA=",
-    "lastModified": 1797536798,
+    "rev": "349787e70bd6f715687f54d5685c3d4922d79e56",
+    "narHash": "sha256-Bo/OoU9V/JKh8zN9FQPLGHkhFro+p2wlgdQC6U+tiTM=",
+    "lastModified": 1797905250,
     "public": true
   },
   "niri-screenshare": {
@@ -270,9 +269,9 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "0f9955832533e93e2a883fa3154bfeb120ac5afd",
-    "narHash": "sha256-mN+ohIgnsEM655Uo4afP/AskICpUpSTx05+k+i6hnxA=",
-    "lastModified": 1797768797,
+    "rev": "f2e8f17b944720b4637243f47aa2aaf46a2041c8",
+    "narHash": "sha256-4kri65ZgsX8Wp5iRnjYHznVjTUBKVBF+gogCP73jnDs=",
+    "lastModified": 1797920637,
     "public": true
   },
   "nixpkgs": {
@@ -288,9 +287,9 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "perch",
-    "rev": "d2e095a40a1b15ccb02e75d61a5f7518e7f345e3",
-    "narHash": "sha256-r9rHhqmzvuo2kfB5WJcxAT6yf+dDOat4GmgGACEr19Q=",
-    "lastModified": 1797537478,
+    "rev": "70e437c2d1213998b2556ac6c1f9cfdd71c5f5d0",
+    "narHash": "sha256-YC42aOZaONForSvpwbKupQ724qgqOA6Xt3IYPRJblfg=",
+    "lastModified": 1798138716,
     "public": true
   },
   "preservation": {
@@ -332,18 +331,18 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "t3-flake",
-    "rev": "dad9061eb05a685fc00e4c12def7957e016a3ada",
-    "narHash": "sha256-wEFzfmE0AqQn30OX8vq1k0pzPBAlcjkNATZ4OJkIqd8=",
-    "lastModified": 1797773711,
+    "rev": "44e0a6c896adad5265b28db91a5b2487bf1be0a5",
+    "narHash": "sha256-yhB2xQeW+UBkoLT71RNALUSJfRh9q1OZp5eaUUHxh2s=",
+    "lastModified": 1797930698,
     "public": true
   },
   "tack": {
     "type": "github",
     "owner": "manic-systems",
     "repo": "tack",
-    "rev": "9c920dc8906f9601065ee43f28672a4c16635b70",
-    "narHash": "sha256-U/CPLXRS5vsNLKGJz1OxwtF5lL1FtoL8Z7S4/agvSRU=",
-    "lastModified": 1797781091,
+    "rev": "1b6636b17927411eb72786824c9af72eccc380fc",
+    "narHash": "sha256-t7rEsteYsjubqro0/5aRFT97Ny4NQu4LDlp8VP88oLs=",
+    "lastModified": 1797867960,
     "public": true
   },
   "vellum": {
