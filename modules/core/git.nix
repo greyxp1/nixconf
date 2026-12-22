@@ -25,7 +25,7 @@ in {
   };
   systemd.tmpfiles.rules = [
     "d /home/grey/.config/gh 0700 grey users -"
-    "C- /home/grey/.config/gh/hosts.yml 0600 grey users - ${githubHosts.path}"
+    "L+ /home/grey/.config/gh/hosts.yml - - - - ${githubHosts.path}"
   ];
   environment.systemPackages = [pkgs.gh pkgs.delta];
   programs = {
