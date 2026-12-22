@@ -21,7 +21,7 @@
     };
     window-rules = [
       {
-        matches = [{"app-id" = "(?i)^steam_app_|^terraria|^minecraft$";}];
+        matches = [{"app-id" = "(?i)^steam_app_|^terraria|^minecraft$|^dotnet$";}];
         open-fullscreen = true;
         open-on-workspace = "default";
         variable-refresh-rate = true;
