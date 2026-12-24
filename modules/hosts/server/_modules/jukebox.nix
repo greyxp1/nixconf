@@ -10,7 +10,6 @@
   services.jukebox = {
     enable = true;
     tokenFile = config.security.nix-secrets.secrets."server/jukebox-token".path;
-    url = "https://greyxp1.root.sx/jukebox";
   };
 
   preservation.preserveAt."/persistent".directories = [
