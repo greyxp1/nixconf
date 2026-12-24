@@ -42,6 +42,7 @@
         memorySaverMode = "maximum";
         sleepUnusedTabsAfter = "1h";
         unloadProfilesAfter = "5m";
+        shortcuts.toggleSidebar = "ctrl+shift+s";
       };
     };
 
