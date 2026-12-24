@@ -1,4 +1,8 @@
-{pkgs, ...}: let
+{
+  lib,
+  pkgs,
+  ...
+}: let
   privateLogFormat = ''
     format filter {
       wrap json
@@ -139,5 +143,8 @@ in {
     after = ["preservation.target" "network-online.target"];
     wants = ["network-online.target"];
     unitConfig.RequiresMountsFor = ["/var/lib/caddy"];
+    # Binding fails until the router hands out 192.168.1.2, which can take minutes after a power cut.
+    startLimitIntervalSec = lib.mkForce 0;
+    serviceConfig.RestartPreventExitStatus = lib.mkForce "";
   };
 }
