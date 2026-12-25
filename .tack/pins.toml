@@ -59,6 +59,8 @@ type = "fetch"
 url = "gh:greyxp1/CLIProxyAPI"
 [inputs.rustbg]
 url = "gh:greyxp1/rustbg"
+[inputs.jukebox]
+url = "gh:greyxp1/jukebox"
 [inputs.quire]
 url = "gh:greyxp1/quire"
 [inputs.nix-secrets]

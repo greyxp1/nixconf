@@ -57,5 +57,6 @@
     ./_modules/cliproxyapi.nix
     ./_modules/quire.nix
     ./_modules/photo-search.nix
+    ./_modules/jukebox.nix
   ];
 }

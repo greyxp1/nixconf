@@ -12,6 +12,7 @@
     "hushmic": "github:Fovty/hushmic-nix",
     "hydro": "github:greyxp1/hydro",
     "iets": "github:numtide/iets",
+    "jukebox": "github:greyxp1/jukebox",
     "lintel": "github:greyxp1/lintel",
     "monstar": "github:rockorager/monstar",
     "mpv-auto-sub-sync": "github:greyxp1/mpv-auto-sub-sync",
@@ -163,6 +164,15 @@
     "rev": "7a2de43a07df79a7b7763826710e6c68b23dbb24",
     "narHash": "sha256-3FQugBwMPCJ2W+5xYDcZUduqRDTknIiENRSQ4wptIC8=",
     "lastModified": 1797294136,
+    "public": true
+  },
+  "jukebox": {
+    "type": "github",
+    "owner": "greyxp1",
+    "repo": "jukebox",
+    "rev": "74449f887dc76d148e4c13a8f2817d4278ed7927",
+    "narHash": "sha256-jcmls0iOzqjIrYeyt9+ZolY1UOd/04f2YIfPDfiugQM=",
+    "lastModified": 1798226866,
     "public": true
   },
   "lintel": {
