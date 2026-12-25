@@ -19,6 +19,7 @@ import subprocess
 import tempfile
 import threading
 import time
+from functools import cached_property
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -47,6 +48,16 @@ MEAN = np.array([0.48145466, 0.4578275, 0.40821073], dtype=np.float32).reshape(3
 STD = np.array([0.26862954, 0.26130258, 0.27577711], dtype=np.float32).reshape(3, 1, 1)
 CLIP_SIZE = 224
 OCR_MAX_DIM = 1600
+
+# CLIP scores mean little by themselves, since some photos score high for any text. A photo only matches a search that
+# describes it about as well as the best of these.
+COMMON = (
+    "person,woman,man,face,hand,child,group of people,clothes,shoe,bed,room,kitchen,table,chair,sofa,window,door,"
+    "street,building,house,car,bus,bicycle,road,tree,flower,grass,forest,mountain,beach,ocean,sky,sunset,snow,food,"
+    "drink,fruit,cake,dog,bird,horse,fish,insect,phone,laptop,screen,keyboard,screenshot,chat,website,document,"
+    "receipt,sign,book,map,logo,drawing,cartoon,meme,video game,toy,tool,machine,art,night,abstract pattern"
+).split(",")
+MATCH_TOLERANCE = 0.005
 
 
 def is_media(path: Path) -> bool:
@@ -118,6 +129,10 @@ class Models:
         opts.inter_op_num_threads = 1
         return opts
 
+    @cached_property
+    def common(self) -> np.ndarray:
+        return np.stack([self.encode_text(text) for text in COMMON])
+
     def encode_text(self, query: str) -> np.ndarray:
         with self._lock:
             if self._text_sess is None:
@@ -128,7 +143,7 @@ class Models:
                 self._text_sess = ort.InferenceSession(
                     str(tdir / "model.onnx"), sess_options=self._opts(), providers=["CPUExecutionProvider"]
                 )
-            enc = self._tokenizer.encode(query.lower())
+            enc = self._tokenizer.encode(f"a photo of {query.lower()}")
             inputs = {}
             for inp in self._text_sess.get_inputs():
                 dtype = np.int32 if "int32" in inp.type else np.int64
@@ -261,7 +276,7 @@ class Index:
                 self._dirty = True
             return removed
 
-    def search_smart(self, query_vec: np.ndarray, size: int) -> list[str]:
+    def search_smart(self, query_vec: np.ndarray, common: np.ndarray, size: int) -> list[str]:
         with self._lock:
             if self._dirty:
                 self._reload_matrix()
@@ -271,7 +286,8 @@ class Index:
             k = min(size, len(self._paths))
             top_idx = np.argpartition(-scores, k - 1)[:k]
             top_idx = top_idx[np.argsort(-scores[top_idx])]
-            return [self._paths[i] for i in top_idx]
+            needed = (self._matrix[top_idx] @ common.T).max(axis=1) - MATCH_TOLERANCE
+            return [self._paths[i] for i in top_idx[scores[top_idx] >= needed]]
 
     def search_ocr(self, text: str, size: int) -> list[str]:
         terms = [t.replace('"', "") for t in text.split() if t.strip()]
@@ -446,7 +462,7 @@ def make_handler(index: Index, models: Models, api_key: str):
                     paths = []
                 else:
                     vec = models.encode_text(query)
-                    paths = index.search_smart(vec, size)
+                    paths = index.search_smart(vec, models.common, size)
                 self._send_json(200, {"assets": {"items": [{"originalPath": p} for p in paths]}})
             elif self.path == "/api/search/metadata":
                 ocr_obj = (req.get("filter") or {}).get("ocr") or {}
@@ -483,7 +499,7 @@ def main() -> None:
     worker.start()
 
     # Warm the text encoder so the first search from Veil stays within its 2s timeout.
-    threading.Thread(target=lambda: models.encode_text("warmup"), daemon=True).start()
+    threading.Thread(target=lambda: models.common, daemon=True).start()
 
     server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(index, models, api_key))
     log.info("listening on 127.0.0.1:%d", args.port)
