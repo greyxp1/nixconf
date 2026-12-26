@@ -87,12 +87,12 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "cord-stash",
-    "rev": "2912795ef8c67a486a3e327b61b75f91a0d1d3df",
-    "narHash": "sha256-duitPykLbnx1sAKVYn+m6x7pnXVGZZCMKuoXiJf8tDA=",
-    "lastModified": 1796312658,
+    "rev": "d2c8aafb9a607b39f3a4e6d336949f6ffdcb39a9",
+    "narHash": "sha256-pJwncyziXbsqEROOYl213+P4DeNhQdSB0BuQya9HrQw=",
+    "lastModified": 1798249121,
     "archive": {
-      "hash": "sha256-tbEoNL2cfFrED3QLegCxgyIEwHh1ONEzXjUvF1IRjQQ=",
-      "outHash": "sha256-ymSgnsB8qF2SJ8WfJmeq3o18rsnqDt11DjWKJ5lWUbI="
+      "hash": "sha256-6NZ59x7MT5uyDtua6O9oEaQ/XDCEwZbFgs8634k4Ttw=",
+      "outHash": "sha256-FtSwY1Xc2/4zUgzUjE1d+SvwSVKiVL+4O8YA/R3IQK0="
     },
     "public": true
   },
@@ -170,9 +170,9 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "jukebox",
-    "rev": "61ac6c03efd3c99f4e175f830193fbe9f62adf93",
-    "narHash": "sha256-/MZDpEP0m+ZpkStSDMMZq9/+PaI0mooQ6lQEM7kmh/w=",
-    "lastModified": 1798247848,
+    "rev": "040ff03df9a04159fab6d70e7f1c54f559635d28",
+    "narHash": "sha256-azKWy6leRHe59hHFCfNTS9J9ox9wpCG9yu4z2N82t3o=",
+    "lastModified": 1798249120,
     "public": true
   },
   "lintel": {
