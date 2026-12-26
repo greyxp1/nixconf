@@ -170,9 +170,9 @@
     "type": "github",
     "owner": "greyxp1",
     "repo": "jukebox",
-    "rev": "e5cd95b1951abab9a0475617e58a99f423b9c9f0",
-    "narHash": "sha256-HS/IiPRLZGwWVpf4kSnYXOQuUiHw72IgUdmDgiGKrz8=",
-    "lastModified": 1798237128,
+    "rev": "61ac6c03efd3c99f4e175f830193fbe9f62adf93",
+    "narHash": "sha256-/MZDpEP0m+ZpkStSDMMZq9/+PaI0mooQ6lQEM7kmh/w=",
+    "lastModified": 1798247848,
     "public": true
   },
   "lintel": {
