@@ -15,7 +15,6 @@
       clientPreferences = "${inputs.cord-stash}/plugins/ClientPreferences";
       discordPopoutTitle = "${inputs.cord-stash}/plugins/DiscordPopoutTitle";
       fakeDeafen = "${inputs.cord-stash}/plugins/FakeDeafen";
-      fixSelectAll = "${inputs.cord-stash}/plugins/FixSelectAll";
       localEdit = "${inputs.cord-stash}/plugins/LocalEdit";
       relay = inputs.relay.packages.${pkgs.stdenv.hostPlatform.system}.plugin;
     };
@@ -46,7 +45,6 @@
           ExpressionManager.enabled = true;
           FixCodeblockGap.enabled = true;
           FixFileExtensions.enabled = true;
-          FixSelectAll.enabled = true;
           FixYoutubeEmbeds.enabled = true;
           GifPaste.enabled = true;
           GuildPickerDumper.enabled = true;
