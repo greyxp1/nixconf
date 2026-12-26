@@ -220,6 +220,7 @@ in {
 
       ## vellum `/home/grey/Projects/vellum`
       - Before committing Rust edits or concluding a Rust review, ensure `cargo clippy --locked --workspace --all-targets -- -D warnings` passes in the Nix environment on the current tree. Reviewers reuse a reported result for the same tree.
+      - When a feature relies on a new Wayland protocol, add it to the README's protocol requirements table in the same commit.
       - Distinguish library capabilities from features actually exposed in Vellum.
     '';
     skills = {
